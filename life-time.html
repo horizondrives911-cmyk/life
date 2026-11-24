@@ -855,8 +855,9 @@ function verdict(v,A,E,lim){
  return `<span class="badge s-${s}">${lab}</span><span class="note">${life}${share} · unlock at ${fmt(v/(b[0]/100))} in assets</span>`;
 }
 const WCN=['Consumptive','Productive','Growth'];
-function fitWn(){document.querySelectorAll('.wn').forEach(el=>{el.style.fontSize='';if(!el.clientWidth)return;let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>8.5){fs-=.5;el.style.fontSize=fs+'px'}})}
-function cmpMoney(v){if(S.cur==='USD')return fmt(v);const t=(x,u)=>'Rp '+String(+x.toFixed(x>=100?0:x>=10?1:2))+' '+u;return v>=1e9?t(v/1e9,'bn'):v>=1e6?t(v/1e6,'mn'):fmt(v)}
+function fitWla(){document.querySelectorAll('.lg').forEach(g=>{});['aLeg','wLeg'].forEach(id=>{const b=document.getElementById(id);if(!b)return;const L=[...b.querySelectorAll('.wla')];L.forEach(e=>e.style.fontSize='');if(!L[0]||!L[0].clientWidth)return;let fs=parseFloat(getComputedStyle(L[0]).fontSize);while(L.some(e=>e.scrollWidth>e.clientWidth+1)&&fs>8){fs-=.5;L.forEach(e=>e.style.fontSize=fs+'px')}})}
+function fitWn(){fitWla();document.querySelectorAll('.wn').forEach(el=>{el.style.fontSize='';if(!el.clientWidth)return;let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>8.5){fs-=.5;el.style.fontSize=fs+'px'}})}
+function cmpMoney(v){if(S.cur==='USD')return fmt(v);const t=(x,u)=>'Rp '+String(+x.toFixed(x>=100?0:x>=10?1:2))+' '+u;return v>=1e9?t(v/1e9,'billion'):v>=1e6?t(v/1e6,'million'):fmt(v)}
 function wFilt(){
  const f=FIL.wishlist,q=f.q.trim().toLowerCase(),act=f.c>=0||!!q,box=$('wFilt');if(!box)return;
  const L=S.wishlist.filter(it=>(f.c<0||(it.c||0)===f.c)&&(!q||(it.n||'').toLowerCase().includes(q)));
