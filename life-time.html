@@ -229,6 +229,46 @@ input[readonly]{opacity:.7}
 .sk .lv.l1{color:#5BE3A0}.sk .lv.l2{color:#F2C14E}.sk .lv.l3{color:#C26BFF}.pips i{width:24px;height:8px;border-radius:0;transform:skewX(-20deg);background:var(--bg2);border:1px solid var(--line)}.pips i.f{background:var(--acc);border-color:var(--acc)}
 .x{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:9px 13px;cursor:pointer}
 .x:hover{border-color:var(--r);color:var(--r)}
+.pnext{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;background:rgba(113,230,242,.05)}
+.pnext .pt{font:650 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 8px}
+.pnext .pr{display:flex;align-items:center;gap:10px;margin:0 0 8px;border-left:4px solid transparent;padding-left:8px}
+.pnext .pr:last-of-type{margin-bottom:0}
+.pnext .pr b{flex:1;min-width:0;font:600 15px var(--body);overflow-wrap:anywhere}
+.pnext .pr small{display:block;font:400 12px var(--body);color:var(--mut)}
+.pnext .ps{margin-top:10px;font-size:12px;color:var(--mut)}
+.pck{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--sc,var(--mut));background:transparent;color:var(--sc,var(--mut));font:700 16px var(--body);cursor:pointer;padding:0}
+.ptree{overflow-x:auto;padding:4px 0 10px;margin:0 -6px}
+.forest{display:flex;gap:26px;align-items:flex-start;width:max-content;margin:0 auto;padding:0 6px}
+.pt-ul,.pt-ul ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;position:relative}
+.pt-ul ul{padding-top:24px}
+.pt-ul li{position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 5px 0}
+.pt-ul>li{padding-top:0}
+.pt-ul li::before,.pt-ul li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:24px;border-top:2px solid var(--pl)}
+.pt-ul li::after{right:auto;left:50%;border-left:2px solid var(--pl)}
+.pt-ul>li::before,.pt-ul>li::after{display:none}
+.pt-ul li:first-child::before,.pt-ul li:last-child::after{border:0 none}
+.pt-ul li:last-child::before{border-right:2px solid var(--pl);border-radius:0 8px 0 0}
+.pt-ul li:first-child::after{border-radius:8px 0 0 0}
+.pt-ul li:only-child::before{display:none}
+.pt-ul li:only-child::after{left:50%;right:auto;width:0;border-top:0;border-left:2px solid var(--pl);border-radius:0}
+.pt-ul ul::after{content:'';position:absolute;top:0;left:50%;margin-left:1px;transform:translateX(-50%);border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid var(--pl)}
+.pt-ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid var(--pl);height:24px}
+.ptree{--pl:#9aa3b4}
+.pbx{--sc:var(--mut);width:112px;box-sizing:border-box;border:2px solid var(--sc);border-radius:12px;padding:8px 7px;background:var(--card2);color:var(--txt);font:600 13px/1.25 var(--body);text-align:center;cursor:pointer;overflow-wrap:anywhere;position:relative}
+.pbx.st-ready{--sc:var(--acc)}.pbx.st-done{--sc:var(--g)}.pbx.st-money{--sc:var(--y)}
+.pbx.hu::before{content:'';position:absolute;left:12px;right:12px;top:-2px;height:5px;border-radius:0 0 5px 5px;background:var(--uc)}
+.pbx.hu.hi::before{opacity:.55}
+.pbx small{display:block;font:500 11px/1.3 var(--body);color:var(--mut);margin-top:3px}
+.pbx .ps2{display:block;font:700 10px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--sc);margin-top:4px}
+.pbx.st-done b{text-decoration:line-through;opacity:.65}
+.pbx i{position:absolute;right:-6px;top:-8px;font:700 10px var(--body);font-style:normal;background:var(--deb);color:var(--ink);border-radius:99px;padding:1px 6px}
+.pbx u{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);text-decoration:none;font-size:11px;color:var(--mut);background:var(--card);border-radius:99px;padding:0 5px;line-height:16px;border:1px solid var(--line)}
+.urg{display:flex;gap:6px;margin:12px 0 0}.urg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mut);font:600 12px var(--body);cursor:pointer;padding:0}
+.urg button.on{color:var(--ink);background:var(--uc,var(--mut));border-color:var(--uc,var(--mut))}.urg button:first-child.on{background:var(--mut)}
+.hrow{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 8px}.hrow b{display:block;font:600 15px var(--body);overflow-wrap:anywhere}.hrow small{display:block;color:var(--mut);font-size:12px;margin:3px 0 0}.hrow .row{display:flex;gap:8px;margin-top:8px}.hrow .row>*{flex:1}
+.pe .row{display:flex;gap:8px;margin:10px 0 0}.pe .row>*{flex:1}
+.pe .pb2{font:650 11px var(--body);letter-spacing:.05em;text-transform:uppercase;display:inline-block;color:var(--sc);border:1px solid var(--sc);border-radius:99px;padding:4px 10px;margin:0 0 8px}
+.pe{--sc:var(--mut)}.pe.st-ready{--sc:var(--acc)}.pe.st-done{--sc:var(--g)}.pe.st-money{--sc:var(--y)}
 .add{background:none;border:1px dashed rgba(163,170,183,.35);color:var(--acc);border-radius:12px;padding:0 16px;min-height:42px;cursor:pointer;font:600 14px var(--body);margin-bottom:14px}
 .ronote{font-size:13px;color:var(--y);margin-bottom:10px}
 .donut{display:block;margin:4px auto 12px;width:200px;height:200px}
@@ -413,8 +453,22 @@ h2 .q{margin-left:8px;text-transform:none}
     <div class="note" style="margin-top:8px">Auto goals unlock by themselves from your numbers, once your expenses are set. Cancel an unlock if you were only testing: it can unlock again after the condition turns false and then true. Tiers: Common is plain, Rare glows, Epic is animated. Export, import and delete live in Settings, under Achievements.</div>
   </div>
 
+  <div id="p7" class="card hide">
+    <h2>Problems</h2>
+    <div class="pnext" id="probNext"></div>
+    <div class="fbar" id="probBar" style="margin:0 0 10px;flex-direction:row"><button class="fchip" style="flex:none" id="probHide" onclick="probToggleHide()">Hide done</button><button class="fchip" style="flex:none" id="probHistBtn" onclick="probHist()">History</button></div>
+    <div class="ptree"><div class="forest" id="list-prob"></div></div>
+    <button class="add" onclick="probAdd(null)">+ Add problem</button>
+    <div class="note" id="probEmpty">No problems yet. Write the goal, then keep adding what has to happen first.</div>
+    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. A step can be shared by several problems: use Link existing.</div>
+  </div>
+
   <div class="foot" id="foot"></div>
 </div>
+
+<div class="ov hide" id="probOv" onclick="if(event.target===this)probClose()"><div class="modal pe" id="probEd"></div></div>
+
+<div class="ov hide" id="probHistOv" onclick="if(event.target===this)probHistClose()"><div class="modal" id="probHistBox"></div></div>
 
 <div class="ov hide" id="snapOv" onclick="if(event.target===this)closeSnap()">
   <div class="modal">
@@ -622,11 +676,22 @@ const svg=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 /* ---------- state ---------- */
 const DEFAULT=()=>({app:'life-time',version:3,cur:'IDR',
  settings:{rate:16000,growth:4,infLocal:15,infIntl:3,corr:1,corrV:2,tax:0,theme:'dungeon',th:{sp:10,lt:[6,12],ff:[10,50],nw:[0,50],cat:[5,25,50],inf:[3,5,9,12,14],tax:[0,10,20,30,39],lvl:[1,4,7,10,14],lvlp:[10,30,50,70,90],w:[1,1,1,1]},crime:1,doom:'2030-01-01'},
- name:'',dis:{yt:0,ig:0,tt:0,extra:[],fs:null,best:0},income:[],expenses:[],assets:[],debts:[],skills:[],wishlist:[],history:[],achV:5,first:null,ach:ACH_PRESETS(),updated:null});
+ name:'',dis:{yt:0,ig:0,tt:0,extra:[],fs:null,best:0},income:[],expenses:[],assets:[],debts:[],skills:[],wishlist:[],prob:[],history:[],achV:5,first:null,ach:ACH_PRESETS(),updated:null});
 
 function cleanAch(i){
  const x=Number(i.v),iso=v=>typeof v==='string'&&!isNaN(new Date(v))?v.slice(0,40):null;
  return {n:String(i.n==null?'':i.n).slice(0,40),ic:ACH_ICONS.includes(i.ic)?i.ic:'star',c:Math.max(0,Math.min(7,parseInt(i.c)||0)),t:Math.max(0,Math.min(2,parseInt(i.t)||0)),m:ACH_KEYS.includes(i.m)?i.m:'',o:i.o==='<='?'<=':'>=',v:isFinite(x)?Math.max(-1e13,Math.min(1e13,x)):0,hm:Math.max(0,Math.min(600,Math.round((Number(i.hm)||0)*1000)/1000)),sk:String(i.sk==null?'':i.sk).slice(0,60),d:iso(i.d),s:iso(i.s),b:Math.max(0,Math.min(1e13,Number(i.b)||0)),z:!!i.z,h:!!i.h};
+}
+function cleanProb(a){
+ const L=(Array.isArray(a)?a:[]).slice(0,200).filter(i=>i&&typeof i==='object'),seen=new Set();
+ const gen=()=>{let x;do{x='p'+Math.random().toString(36).slice(2,9)}while(seen.has(x));return x};
+ const N=L.map(i=>{let id=String(i.id==null?'':i.id).replace(/\W/g,'').slice(0,12);if(!id||seen.has(id))id=gen();seen.add(id);
+  return {id,n:String(i.n==null?'':i.n).slice(0,80),v:Math.max(0,Math.min(1e13,Math.round(Number(i.v)||0))),d:!!i.d,o:!!i.o,u:Math.max(0,Math.min(3,Math.round(Number(i.u)||0))),dt:/^\d{4}-\d{2}-\d{2}$/.test(String(i.dt))?String(i.dt):'',q:Array.isArray(i.q)?i.q.map(String):[]}});
+ const M={};N.forEach(n=>M[n.id]=n);
+ N.forEach(n=>{n.q=[...new Set(n.q)].filter(x=>M[x]&&x!==n.id).slice(0,30)});
+ const st={};const dfs=id=>{st[id]=1;const n=M[id];n.q=n.q.filter(x=>{if(st[x]===1)return false;if(!st[x])dfs(x);return true});st[id]=2};
+ N.forEach(n=>{if(!st[n.id])dfs(n.id)});
+ return N;
 }
 function clean(r){
  r=r&&typeof r==='object'?r:{};
@@ -653,6 +718,7 @@ function clean(r){
   debts:arr(r.debts).map(i=>({n:nm(i.n),v:nv(i.v),r:pc(i.r,0,1000),p:nv(i.p)})),
   skills:arr(r.skills).map(i=>({n:nm(i.n),l:Math.max(0,Math.min(3,parseInt(i.l)||0))})),
   wishlist:arr(r.wishlist).map(i=>({n:nm(i.n),v:nv(i.v),c:Math.max(0,Math.min(2,parseInt(i.c)||0))})),
+  prob:cleanProb(r.prob),
   history:arr(r.history).filter(h=>typeof h.t==='string'&&!isNaN(new Date(h.t))).slice(-120).map(h=>({t:h.t.slice(0,40),I:nv(h.I),E:nv(h.E),A:nv(h.A),D:nv(h.D),sp:sv(h.sp),nw:sv(h.nw)})),
   achV:5,first:typeof r.first==='string'&&!isNaN(new Date(r.first))?r.first.slice(0,40):null,
   ach:(()=>{if(!(Number(r.achV)>=3&&Array.isArray(r.ach)))return ACH_PRESETS();const L=arr(r.ach).slice(0,120).map(cleanAch);
@@ -761,6 +827,7 @@ function calc(){
  ['income','expenses'].forEach(k=>S[k].forEach((it,i)=>{const el=$('mo-'+k+'-'+i);if(el)el.textContent='≈ '+fmt(monthly(it))+' / mo'}));
 
  const sp=I-E;
+ try{probUpdate()}catch(e){}
 
  /* Saving Power */
  if(!E&&!I)setInd('sp',{num:'-',unit:'income − expenses, per month',note:'Add your income and expenses in the tabs below, or import a backup in Settings.'});
@@ -999,12 +1066,190 @@ function initFilters(){
 function renderAll(){
  const ro=S.cur==='USD';
  initFilters();
- renderAchCard();renderAchEditor();
+ renderAchCard();renderAchEditor();renderProb();
  ['income','expenses','assets','debts','skills','wishlist'].forEach(renderList);
  ['income','expenses','debts','wishlist'].forEach(k=>$('add-'+k).classList.toggle('hide',ro));
  ['g','c','l'].forEach(x=>$('add-assets-'+x).classList.toggle('hide',ro));
  document.querySelectorAll('.ronote-el').forEach(e=>e.classList.toggle('hide',!ro));
  $('cIDR').classList.toggle('on',!ro);$('cUSD').classList.toggle('on',ro);
+}
+/* ---------- problems (backward planning) ---------- */
+let PEL=[],PHIDE=false;
+const pMap=()=>{const M={};S.prob.forEach(n=>M[n.id]=n);return M};
+const pCash=()=>S.assets.filter(a=>a.t==='g').reduce((s,a)=>s+a.v,0);
+function pStat(n,M,cash){
+ if(n.d)return 'done';
+ if(n.q.some(id=>M[id]&&!M[id].d))return 'locked';
+ if(n.v>0&&n.v>cash)return 'money';
+ return 'ready';
+}
+function pMoneyTxt(n,st,cash){
+ if(!(n.v>0))return '';
+ const E=expTotal(),sp=sumM(S.income)-E;
+ let t=fmt(n.v)+(E?' · ≈ '+dur(n.v/E)+' of life':'');
+ if(st==='money'||st==='locked'&&n.v>cash){const sh=n.v-cash;t+=` · cash short by ${fmt(sh)}`+(sp>0?` · ≈ ${dur(sh/sp)} of saving`:' · no saving power yet')}
+ else if(st==='ready')t+=' · cash covers it';
+ return t;
+}
+const pDesc=(id,M,set)=>{set=set||new Set();const n=M[id];if(!n)return set;n.q.forEach(x=>{if(!set.has(x)){set.add(x);pDesc(x,M,set)}});return set};
+function probAdd(parent){
+ if(S.prob.length>=200){alert('Limit reached (200 steps).');return}
+ const n={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:'',v:0,d:false,o:false,u:0,dt:'',q:[]};
+ S.prob.push(n);
+ if(parent){parent.q.push(n.id);parent.o=false}
+ save(true);renderProb();probEdit(n.id,parent?parent.id:null);
+}
+function probDelete(n){
+ const M=pMap(),ex=[n.id];
+ const parentsOf=id=>S.prob.filter(p=>p.q.includes(id));
+ const walk=id=>{M[id].q.forEach(c=>{if(!ex.includes(c)&&parentsOf(c).every(p=>ex.includes(p.id))){ex.push(c);walk(c)}})};
+ walk(n.id);
+ if((ex.length>1||parentsOf(n.id).length>1)&&!confirm(ex.length>1?`Delete this step and ${ex.length-1} step(s) that only it needs?`:'This step is shared by other problems. Delete it everywhere?'))return;
+ S.prob=S.prob.filter(p=>!ex.includes(p.id));S.prob.forEach(p=>{p.q=p.q.filter(id=>!ex.includes(id))});
+ save(true);probClose();renderProb();
+}
+const UCOL=['','#6EA8FF','#FF9F43','#FF5A6A'],UNAME=['None','Someday','Soon','Urgent'];
+const todayL=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function pEff(M){
+ const par={};S.prob.forEach(p=>p.q.forEach(id=>(par[id]=par[id]||[]).push(p.id)));
+ const memo={},go=(id,seen)=>{
+  if(id in memo)return memo[id];
+  const n=M[id];if(!n)return 0;
+  if(n.u>0)return memo[id]=n.u;
+  if(seen.has(id))return 0;seen.add(id);
+  let u=0;(par[id]||[]).forEach(p=>{u=Math.max(u,go(p,seen))});
+  return memo[id]=u};
+ const out={};S.prob.forEach(n=>{out[n.id]=go(n.id,new Set())});return out;
+}
+function pSetDone(n){n.d=!n.d;n.dt=n.d?todayL():''}
+function probToggleHide(){PHIDE=!PHIDE;renderProb()}
+function probDone(n){pSetDone(n);save(true);renderProb();pEdRefresh()}
+function probUpdate(){if(!$('list-prob'))return;renderProb();pEdRefresh()}
+function renderProbNext(M,cash){
+ const box=$('probNext');M=M||pMap();cash=cash==null?pCash():cash;
+ const cnt={ready:0,locked:0,money:0,done:0},R=[];
+ const EF=pEff(M);
+ S.prob.forEach(n=>{const st=pStat(n,M,cash);cnt[st]++;if(st==='ready')R.push(n)});
+ R.sort((a,b)=>EF[b.id]-EF[a.id]);
+ box.innerHTML='';box.classList.toggle('hide',!S.prob.length);
+ if(!S.prob.length)return;
+ const h=document.createElement('div');h.className='pt';h.textContent='Next steps';box.appendChild(h);
+ if(!R.length){const e=document.createElement('div');e.className='note';e.textContent=cnt.money?'Nothing ready. The next steps are waiting for money.':cnt.locked?'Nothing ready yet. Add what has to happen first under a locked step.':'All done.';box.appendChild(e)}
+ R.slice(0,8).forEach(n=>{
+  const r=document.createElement('div');r.className='pr';
+  const b=document.createElement('button');b.className='pck';b.style.cssText='--sc:var(--acc)';b.textContent='○';b.onclick=()=>probDone(n);
+  if(EF[n.id]){r.style.borderLeftColor=UCOL[EF[n.id]]}
+  const t=document.createElement('b');t.textContent=n.n||'Untitled';
+  const sm=pMoneyTxt(n,'ready',cash);if(sm){const s2=document.createElement('small');s2.textContent=sm;t.appendChild(s2)}
+  r.append(b,t);box.appendChild(r)});
+ if(R.length>8){const m=document.createElement('div');m.className='note';m.textContent='+'+(R.length-8)+' more ready';box.appendChild(m)}
+ const ps=document.createElement('div');ps.className='ps';ps.textContent=`${cnt.money} waiting for money · ${cnt.locked} locked · ${cnt.done} done`;box.appendChild(ps);
+}
+function renderProb(){
+ const box=$('list-prob');if(!box)return;
+ const M=pMap(),cash=pCash(),pt=box.closest('.ptree'),sl=pt?pt.scrollLeft:0;
+ box.innerHTML='';
+ const isKid=new Set();S.prob.forEach(p=>p.q.forEach(id=>isKid.add(id)));
+ const pc={};S.prob.forEach(p=>p.q.forEach(id=>pc[id]=(pc[id]||0)+1));
+ $('probEmpty').classList.toggle('hide',!!S.prob.length);
+ $('probBar').classList.toggle('hide',!S.prob.length);
+ $('probHide').classList.toggle('on',PHIDE);
+ {const k=S.prob.filter(n=>n.d&&!isKid.has(n.id)).length;$('probHistBtn').textContent='History'+(k?' ('+k+')':'')}
+ const LBL={done:'Done',locked:'Locked',money:'Need money',ready:'Ready'},EF=pEff(M);
+ const build=(n,depth,path,parentId)=>{
+  const st=pStat(n,M,cash),li=document.createElement('li');
+  const bx=document.createElement('div');bx.className='pbx st-'+st;
+  const t=document.createElement('b');t.textContent=(n.d?'✓ ':'')+(n.n||'Untitled');bx.appendChild(t);
+  if(n.v>0){const c=document.createElement('small');c.textContent=cmpMoney(n.v);bx.appendChild(c)}
+  const sp=document.createElement('span');sp.className='ps2';sp.textContent=LBL[st];bx.appendChild(sp);
+  if(pc[n.id]>1){const i=document.createElement('i');i.textContent='×'+pc[n.id];bx.appendChild(i)}
+  const kids=n.q.filter(id=>M[id]&&!path.includes(id));
+  if(kids.length&&n.o){const u=document.createElement('u');u.textContent='+'+kids.length;bx.appendChild(u)}
+  if(EF[n.id]&&!n.d){bx.style.setProperty('--uc',UCOL[EF[n.id]]);bx.classList.add('hu');if(!n.u)bx.classList.add('hi')}
+  bx.onclick=()=>probEdit(n.id,parentId);
+  li.appendChild(bx);
+  if(kids.length&&!n.o&&depth<14){
+   const ul=document.createElement('ul');
+   kids.forEach(id=>{const e=build(M[id],depth+1,path.concat(n.id),n.id);if(e)ul.appendChild(e)});
+   li.appendChild(ul);
+  }
+  return li;
+ };
+ S.prob.filter(n=>!isKid.has(n.id)).forEach(n=>{
+  if(PHIDE&&n.d)return;
+  const ul=document.createElement('ul');ul.className='pt-ul';
+  ul.appendChild(build(n,0,[],null));box.appendChild(ul);
+ });
+ renderProbNext(M,cash);
+ if(pt)pt.scrollLeft=sl;
+}
+function probHistClose(){$('probHistOv').classList.add('hide')}
+function probHist(){
+ const M=pMap(),isKid=new Set();S.prob.forEach(p=>p.q.forEach(id=>isKid.add(id)));
+ const L=S.prob.filter(n=>!isKid.has(n.id)&&n.d).sort((a,b)=>(b.dt||'').localeCompare(a.dt||''));
+ const box=$('probHistBox');box.innerHTML='';
+ const h=document.createElement('h2');h.textContent='Solved problems';box.appendChild(h);
+ if(!L.length){const e=document.createElement('div');e.className='note';e.textContent='Nothing solved yet. When you mark a problem as done, it shows up here.';box.appendChild(e)}
+ L.forEach(n=>{
+  const ids=[n.id,...pDesc(n.id,M)],tot=ids.reduce((s,id)=>s+(M[id]?M[id].v:0),0);
+  const r=document.createElement('div');r.className='hrow';
+  const t=document.createElement('b');t.textContent=n.n||'Untitled';r.appendChild(t);
+  const sm=document.createElement('small');
+  sm.textContent=(n.dt?'Solved '+n.dt:'Solved')+' · '+ids.length+' step'+(ids.length>1?'s':'')+(tot?' · '+cmpMoney(tot):'');r.appendChild(sm);
+  const w=document.createElement('div');w.className='row';
+  const re=document.createElement('button');re.className='btn';re.style.margin='0';re.textContent='Reopen';re.onclick=()=>{n.d=false;n.dt='';save(true);renderProb();probHist()};
+  const de=document.createElement('button');de.className='btn danger';de.style.margin='0';de.textContent='Delete';de.onclick=()=>{probHistClose();probDelete(n);if(S.prob.some(x=>x.d&&!S.prob.some(p=>p.q.includes(x.id))))probHist()};
+  w.append(re,de);r.appendChild(w);box.appendChild(r)});
+ const c=document.createElement('button');c.className='btn';c.textContent='Close';c.onclick=probHistClose;box.appendChild(c);
+ $('probHistOv').classList.remove('hide');
+}
+let PED=null;
+function probClose(){PED=null;$('probOv').classList.add('hide')}
+function pEdRefresh(){
+ if(!PED)return;const n=pMap()[PED.id];if(!n){probClose();return}
+ const M=pMap(),cash=pCash(),st=pStat(n,M,cash),box=$('probEd');
+ box.className='modal pe st-'+st;
+ const b=box.querySelector('.pb2'),m=box.querySelector('.pmoney');
+ if(b)b.textContent=st==='done'?'Done':st==='locked'?'Locked':st==='money'?'Need money':'Ready';
+ if(m){m.textContent=pMoneyTxt(n,st,cash);m.style.display=m.textContent?'':'none'}
+ const dn=box.querySelector('.pdone');if(dn)dn.textContent=n.d?'Mark as not done':'Mark as done';
+}
+function probEdit(id,parentId){
+ const M=pMap(),n=M[id];if(!n)return;
+ PED={id,parentId};
+ const box=$('probEd'),ro=S.cur==='USD';box.innerHTML='';
+ const pc=S.prob.filter(p=>p.q.includes(id)).length;
+ const h=document.createElement('div');h.className='pb2';box.appendChild(h);
+ const ni=document.createElement('input');ni.type='text';ni.placeholder=parentId?'What has to happen first?':'Problem or goal';ni.value=n.n;ni.maxLength=80;
+ ni.oninput=()=>{n.n=ni.value;save(true);renderProb()};box.appendChild(ni);
+ const ci=document.createElement('input');ci.type='text';ci.inputMode='numeric';ci.placeholder='Cost (optional)';ci.style.marginTop='10px';
+ if(ro){ci.readOnly=true;ci.value=n.v?(n.v/rate()).toLocaleString('en-US',{maximumFractionDigits:2}):''}
+ else{ci.value=n.v?n.v.toLocaleString('id-ID'):'';ci.oninput=()=>{n.v=numI(ci.value);ci.value=n.v?n.v.toLocaleString('id-ID'):'';save(true);renderProb();pEdRefresh()}}
+ box.appendChild(ci);
+ const mo=document.createElement('div');mo.className='pmoney note';mo.style.marginTop='8px';box.appendChild(mo);
+ const ul=document.createElement('div');ul.className='urg';
+ const EFn=pEff(M)[id];
+ [0,1,2,3].forEach(k=>{const b=document.createElement('button');b.textContent=UNAME[k];b.className=(n.u===k?'on':'');if(k)b.style.setProperty('--uc',UCOL[k]);b.onclick=()=>{n.u=k;save(true);renderProb();probEdit(id,parentId)};ul.appendChild(b)});
+ const ul0=document.createElement('div');ul0.className='note';ul0.style.margin='6px 0 0';ul0.textContent=n.u?'Urgency set on this step.':EFn?'Inherited from the problem above: '+UNAME[EFn]+'.':'Not set. Steps under an urgent problem inherit it.';
+ box.appendChild(ul);box.appendChild(ul0);
+ const r1=document.createElement('div');r1.className='row';
+ const dn=document.createElement('button');dn.className='btn pdone';dn.style.margin='0';dn.onclick=()=>{pSetDone(n);save(true);renderProb();pEdRefresh()};
+ r1.appendChild(dn);box.appendChild(r1);
+ const r2=document.createElement('div');r2.className='row';
+ const add=document.createElement('button');add.className='btn';add.style.margin='0';add.textContent='+ Requirement';add.onclick=()=>probAdd(n);r2.appendChild(add);
+ const opts=S.prob.filter(p=>p.id!==n.id&&!n.q.includes(p.id)&&!pDesc(p.id,M).has(n.id));
+ if(opts.length){const s=document.createElement('select');s.style.cssText='margin:0;min-height:48px';
+  s.innerHTML='<option value="">Link existing…</option>'+opts.map(p=>`<option value="${esc(p.id)}">${esc(p.n||'Untitled')}</option>`).join('');
+  s.onchange=()=>{if(s.value){n.q.push(s.value);n.o=false;save(true);renderProb();probEdit(id,parentId)}};r2.appendChild(s)}
+ box.appendChild(r2);
+ if(n.q.some(x=>M[x])){const f=document.createElement('button');f.className='btn';f.textContent=n.o?'Show requirements':'Fold requirements';f.onclick=()=>{n.o=!n.o;save(false);renderProb();probClose()};box.appendChild(f)}
+ if(pc>1&&parentId){const u=document.createElement('button');u.className='btn';u.textContent='Unlink from this problem';u.onclick=()=>{const p=M[parentId];p.q=p.q.filter(x=>x!==id);save(true);probClose();renderProb()};box.appendChild(u)}
+ const r3=document.createElement('div');r3.className='row';
+ const x=document.createElement('button');x.className='btn danger';x.style.margin='0';x.textContent='Delete';x.onclick=()=>probDelete(n);
+ const cl=document.createElement('button');cl.className='btn';cl.style.margin='0';cl.textContent='Close';cl.onclick=probClose;
+ r3.append(x,cl);box.appendChild(r3);
+ $('probOv').classList.remove('hide');pEdRefresh();
+ if(!n.n)setTimeout(()=>ni.focus(),50);
 }
 function addItem(key){
  const t={income:{n:'',v:0,f:'m',k:1},expenses:{n:'',v:0,f:'m',k:1},assets:{n:'',v:0,u:0,q:0,pr:0},debts:{n:'',v:0,r:0,p:0},skills:{n:'',l:0},wishlist:{n:'',v:0,c:0}};
@@ -1051,9 +1296,9 @@ function updateTiers(){
 }
 
 /* ---------- tabs ---------- */
-const TABS=[['Income','coin'],['Expenses','scroll'],['Assets','chest'],['Debts','skull'],['Skills','book'],['Wishlist','bag'],['Goals','target']];
+const TABS=[['Income','coin'],['Expenses','scroll'],['Assets','chest'],['Debts','skull'],['Skills','book'],['Wishlist','bag'],['Goals','target'],['Problems','compass']];
 $('tabs').innerHTML=TABS.map(([l,ic],i)=>`<button id="t${i}" onclick="tab(${i})">${svg(ic,18)}${l}</button>`).join('');
-function tab(n){TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(typeof fitWn==='function')fitWn()}
+function tab(n){TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
 function goGoals(){tab(6);$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ---------- indicator cards ---------- */
