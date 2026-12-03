@@ -264,6 +264,7 @@ input[readonly]{opacity:.7}
 .pbx i{position:absolute;right:-6px;top:-8px;font:700 10px var(--body);font-style:normal;background:var(--deb);color:var(--ink);border-radius:99px;padding:1px 6px}
 .pbx u{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);text-decoration:none;font-size:11px;color:var(--mut);background:var(--card);border-radius:99px;padding:0 5px;line-height:16px;border:1px solid var(--line)}
 .fchip.on[style*="--uc"]{background:var(--uc);border-color:var(--uc);color:var(--ink)}
+.btn.sel{border-color:var(--acc);color:var(--acc)}
 .uredo{display:flex;gap:6px;margin-left:auto}.uredo .fchip{min-width:44px;font-size:16px;padding:5px 10px}.uredo .fchip:disabled{opacity:.35;cursor:default}
 .pbx .pi{display:flex;justify-content:center;color:var(--ic,var(--mut));margin:0 0 4px}
 .pnext .pi2{flex:none;display:flex;width:20px;min-height:20px}
@@ -466,7 +467,7 @@ h2 .q{margin-left:8px;text-transform:none}
     <div class="ptree"><div class="forest" id="list-prob"></div></div>
     <button class="add" onclick="probAdd(null)">+ Add problem</button>
     <div class="note" id="probEmpty">No problems yet. Write the goal, then keep adding what has to happen first.</div>
-    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. A step can be shared by several problems: use Link existing.</div>
+    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
   </div>
 
   <div class="foot" id="foot"></div>
@@ -699,16 +700,28 @@ function cleanAch(i){
  return {n:String(i.n==null?'':i.n).slice(0,40),ic:ACH_ICONS.includes(i.ic)?i.ic:'star',c:Math.max(0,Math.min(7,parseInt(i.c)||0)),t:Math.max(0,Math.min(2,parseInt(i.t)||0)),m:ACH_KEYS.includes(i.m)?i.m:'',o:i.o==='<='?'<=':'>=',v:isFinite(x)?Math.max(-1e13,Math.min(1e13,x)):0,hm:Math.max(0,Math.min(600,Math.round((Number(i.hm)||0)*1000)/1000)),sk:String(i.sk==null?'':i.sk).slice(0,60),d:iso(i.d),s:iso(i.s),b:Math.max(0,Math.min(1e13,Number(i.b)||0)),z:!!i.z,h:!!i.h};
 }
 const PIC=['wrench','bike','coin','briefcase','home','heart','book','person','laptop','phone','cart','plane','flag','shield','bolt','rocket'];
+function splitShared(N){
+ const M={};N.forEach(n=>M[n.id]=n);
+ const seen=new Set(N.map(n=>n.id));
+ const gen=()=>{let x;do{x='p'+Math.random().toString(36).slice(2,9)}while(seen.has(x));seen.add(x);return x};
+ const gid=()=>'g'+Math.random().toString(36).slice(2,8);
+ const par={};N.forEach(p=>p.q.forEach(id=>(par[id]=par[id]||[]).push(p)));
+ const size=id=>1+M[id].q.reduce((a,c)=>a+size(c),0);
+ const cp=id=>{const o=M[id];if(!o.lk)o.lk=gid();const c={...o,id:gen(),q:[]};M[c.id]=c;N.push(c);c.q=o.q.map(cp);return c.id};
+ N.slice().forEach(n=>{const ps=par[n.id]||[];
+  if(ps.length>1&&N.length+size(n.id)*(ps.length-1)<=200)ps.slice(1).forEach(p=>{const i=p.q.indexOf(n.id);if(i>=0)p.q[i]=cp(n.id)})});
+ return N;
+}
 function cleanProb(a){
  const L=(Array.isArray(a)?a:[]).slice(0,200).filter(i=>i&&typeof i==='object'),seen=new Set();
  const gen=()=>{let x;do{x='p'+Math.random().toString(36).slice(2,9)}while(seen.has(x));return x};
  const N=L.map(i=>{let id=String(i.id==null?'':i.id).replace(/\W/g,'').slice(0,12);if(!id||seen.has(id))id=gen();seen.add(id);
-  return {id,n:String(i.n==null?'':i.n).slice(0,80),v:Math.max(0,Math.min(1e13,Math.round(Number(i.v)||0))),d:!!i.d,o:!!i.o,ic:PIC.includes(i.ic)?i.ic:'',u:Math.max(0,Math.min(3,Math.round(Number(i.u)||0))),dt:/^\d{4}-\d{2}-\d{2}$/.test(String(i.dt))?String(i.dt):'',q:Array.isArray(i.q)?i.q.map(String):[]}});
+  return {id,n:String(i.n==null?'':i.n).slice(0,80),v:Math.max(0,Math.min(1e13,Math.round(Number(i.v)||0))),d:!!i.d,o:!!i.o,ic:PIC.includes(i.ic)?i.ic:'',lk:String(i.lk||'').replace(/\W/g,'').slice(0,12),u:Math.max(0,Math.min(3,Math.round(Number(i.u)||0))),dt:/^\d{4}-\d{2}-\d{2}$/.test(String(i.dt))?String(i.dt):'',q:Array.isArray(i.q)?i.q.map(String):[]}});
  const M={};N.forEach(n=>M[n.id]=n);
  N.forEach(n=>{n.q=[...new Set(n.q)].filter(x=>M[x]&&x!==n.id).slice(0,30)});
  const st={};const dfs=id=>{st[id]=1;const n=M[id];n.q=n.q.filter(x=>{if(st[x]===1)return false;if(!st[x])dfs(x);return true});st[id]=2};
  N.forEach(n=>{if(!st[n.id])dfs(n.id)});
- return N;
+ return splitShared(N);
 }
 function clean(r){
  r=r&&typeof r==='object'?r:{};
@@ -1112,7 +1125,7 @@ function pMoneyTxt(n,st,cash){
 const pDesc=(id,M,set)=>{set=set||new Set();const n=M[id];if(!n)return set;n.q.forEach(x=>{if(!set.has(x)){set.add(x);pDesc(x,M,set)}});return set};
 function probAdd(parent){
  if(S.prob.length>=200){alert('Limit reached (200 steps).');return}
- const n={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:'',v:0,d:false,o:false,u:0,ic:'',dt:'',q:[]};
+ const n={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:'',v:0,d:false,o:false,u:0,ic:'',lk:'',dt:'',q:[]};
  pSnap();S.prob.push(n);PFRESH=n.id;
  if(parent){parent.q.push(n.id);parent.o=false}
  save(true);renderProb();probEdit(n.id,parent?parent.id:null);
@@ -1157,7 +1170,26 @@ function pEff(M){
 function pSetDone(n){n.d=!n.d;n.dt=n.d?todayL():''}
 function probUrgSet(k){PURG=k;renderProb()}
 function probToggleHide(){PHIDE=!PHIDE;renderProb()}
-function probDone(n){pSnap();pSetDone(n);save(true);renderProb();pEdRefresh()}
+const pGroup=n=>n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id&&!x.d):[];
+function probDone(n){
+ if(!n.d&&pGroup(n).length){probDoneAsk(n);return}
+ pSnap();pSetDone(n);save(true);renderProb();pEdRefresh();
+}
+function probDoneAsk(n){
+ const others=pGroup(n),box=$('probEd');box.className='modal pe';box.innerHTML='';
+ let all=false;
+ const h=document.createElement('h2');h.textContent='Complete "'+(n.n||'Untitled')+'"?';box.appendChild(h);
+ const t=document.createElement('div');t.className='note';t.textContent='This box is linked with '+others.length+' other open box'+(others.length>1?'es':'')+'. Which ones are done?';box.appendChild(t);
+ const b1=document.createElement('button'),b2=document.createElement('button');
+ b1.className='btn sel';b1.textContent='This box only';
+ b2.className='btn';b2.textContent='All '+(others.length+1)+' linked "'+(n.n||'Untitled')+'" boxes';
+ b1.onclick=()=>{all=false;b1.classList.add('sel');b2.classList.remove('sel')};
+ b2.onclick=()=>{all=true;b2.classList.add('sel');b1.classList.remove('sel')};
+ const ok=document.createElement('button');ok.className='btn';ok.style.cssText='margin-top:16px;background:var(--acc);color:var(--ink);border-color:var(--acc)';ok.textContent='Confirm';
+ ok.onclick=()=>{pSnap();(all?[n,...others]:[n]).forEach(x=>{x.d=true;x.dt=todayL()});pApply()};
+ const c=document.createElement('button');c.className='btn';c.textContent='Cancel';c.onclick=probClose;
+ box.append(b1,b2,ok,c);PED=null;$('probOv').classList.remove('hide');
+}
 function probUpdate(){if(!$('list-prob'))return;renderProb();pEdRefresh()}
 function renderProbNext(M,cash){
  const box=$('probNext');M=M||pMap();cash=cash==null?pCash():cash;
@@ -1188,6 +1220,7 @@ function renderProb(){
  box.innerHTML='';
  const isKid=new Set();S.prob.forEach(p=>p.q.forEach(id=>isKid.add(id)));
  const pc={};S.prob.forEach(p=>p.q.forEach(id=>pc[id]=(pc[id]||0)+1));
+ const lc={};S.prob.forEach(p=>{if(p.lk)lc[p.lk]=(lc[p.lk]||0)+1});
  $('probEmpty').classList.toggle('hide',!!S.prob.length);
  $('probBar').classList.toggle('hide',!S.prob.length);
  $('probHide').classList.toggle('on',PHIDE);
@@ -1201,7 +1234,7 @@ function renderProb(){
   const t=document.createElement('b');t.textContent=(n.d?'✓ ':'')+(n.n||'Untitled');bx.appendChild(t);
   if(n.v>0){const c=document.createElement('small');c.textContent=cmpMoney(n.v);bx.appendChild(c)}
   const sp=document.createElement('span');sp.className='ps2';sp.textContent=LBL[st];bx.appendChild(sp);
-  if(pc[n.id]>1){const i=document.createElement('i');i.textContent='×'+pc[n.id];bx.appendChild(i)}
+  if(n.lk&&lc[n.lk]>1){const i=document.createElement('i');i.textContent='⛓'+lc[n.lk];i.title='Linked boxes';bx.appendChild(i)}
   const kids=n.q.filter(id=>M[id]&&!path.includes(id));
   if(kids.length&&n.o){const u=document.createElement('u');u.textContent='+'+kids.length;bx.appendChild(u)}
   if(EF[n.id]&&!n.d){bx.style.setProperty('--uc',UCOL[EF[n.id]]);bx.classList.add('hu');if(!n.u)bx.classList.add('hi')}
@@ -1271,6 +1304,7 @@ function probEdit(id,parentId){
  const h=document.createElement('div');h.className='pb2';box.appendChild(h);
  const ni=document.createElement('input');ni.type='text';ni.placeholder=parentId?'What has to happen first?':'Problem or goal';ni.value=n.n;ni.maxLength=80;
  ni.oninput=()=>{pTouch();if(PFRESH===n.id&&ni.value.trim())PFRESH=null;n.n=ni.value;save(true);renderProb()};box.appendChild(ni);
+ {const k=n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id).length:0;if(k){const e=document.createElement('div');e.className='note';e.style.margin='6px 0 0';e.textContent='Linked with '+k+' other box'+(k>1?'es':'')+'. Only “done” is shared, requirements stay separate.';box.appendChild(e)}}
  const ci=document.createElement('input');ci.type='text';ci.inputMode='numeric';ci.placeholder='Cost (optional)';ci.style.marginTop='10px';
  if(ro){ci.readOnly=true;ci.value=n.v?(n.v/rate()).toLocaleString('en-US',{maximumFractionDigits:2}):''}
  else{ci.value=n.v?n.v.toLocaleString('id-ID'):'';ci.oninput=()=>{pTouch();n.v=numI(ci.value);ci.value=n.v?n.v.toLocaleString('id-ID'):'';save(true);renderProb();pEdRefresh()}}
@@ -1286,14 +1320,18 @@ function probEdit(id,parentId){
  box.appendChild(ig);
  const ig0=document.createElement('div');ig0.className='note';ig0.style.margin='6px 0 0';ig0.textContent='Icon color follows urgency. Tap the chosen icon again to remove it.';box.appendChild(ig0);
  const r1=document.createElement('div');r1.className='row';
- const dn=document.createElement('button');dn.className='btn pdone';dn.style.margin='0';dn.onclick=()=>{pSnap();pSetDone(n);save(true);renderProb();pEdRefresh()};
+ const dn=document.createElement('button');dn.className='btn pdone';dn.style.margin='0';dn.onclick=()=>probDone(n);
  r1.appendChild(dn);box.appendChild(r1);
  const r2=document.createElement('div');r2.className='row';
  const add=document.createElement('button');add.className='btn';add.style.margin='0';add.textContent='+ Requirement';add.onclick=()=>probAdd(n);r2.appendChild(add);
- const opts=S.prob.filter(p=>p.id!==n.id&&!n.q.includes(p.id)&&!pDesc(p.id,M).has(n.id));
+ const opts=S.prob.filter(p=>p.id!==n.id);
  if(opts.length){const s=document.createElement('select');s.style.cssText='margin:0;min-height:48px';
-  s.innerHTML='<option value="">Link existing…</option>'+opts.map(p=>`<option value="${esc(p.id)}">${esc(p.n||'Untitled')}</option>`).join('');
-  s.onchange=()=>{if(s.value){pSnap();n.q.push(s.value);n.o=false;save(true);renderProb();probEdit(id,parentId)}};r2.appendChild(s)}
+  const pn=p=>{const q=S.prob.find(x=>x.q.includes(p.id));return (p.n||'Untitled')+(q?' — under '+(q.n||'Untitled'):' — top-level')};
+  s.innerHTML='<option value="">Link existing…</option>'+opts.map(p=>`<option value="${esc(p.id)}">${esc(pn(p))}</option>`).join('');
+  s.onchange=()=>{if(!s.value)return;const src=M[s.value];if(!src)return;pSnap();
+   if(!src.lk)src.lk='g'+Math.random().toString(36).slice(2,8);
+   const cl={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:src.n,v:src.v,d:false,o:false,u:src.u,ic:src.ic,lk:src.lk,dt:'',q:[]};
+   S.prob.push(cl);n.q.push(cl.id);n.o=false;save(true);renderProb();probEdit(id,parentId)};r2.appendChild(s)}
  box.appendChild(r2);
  {const mv=S.prob.filter(p=>p.id!==n.id&&!pDesc(n.id,M).has(p.id)&&p.id!==parentId&&!p.q.includes(n.id));
   if(mv.length||parentId){const s=document.createElement('select');s.style.cssText='margin:10px 0 0;min-height:48px;width:100%';
