@@ -1353,9 +1353,25 @@ function probHist(){
  $('probHistOv').classList.remove('hide');
 }
 let PED=null;
-let PFRESH=null;
+let PFRESH=null,PNAMED=null;
+const pNorm=t=>String(t||'').trim().toLowerCase();
+function pMatch(n){
+ const k=pNorm(n.n);if(!k)return [];
+ const ex=new Set([n.id,...n.q,...S.prob.filter(x=>x.q.includes(n.id)).map(x=>x.id)]);
+ return S.prob.filter(x=>pNorm(x.n)===k&&!ex.has(x.id)&&!(n.lk&&x.lk===n.lk))}
+function pAutoLink(id){
+ const n=S.prob.find(x=>x.id===id);if(!n)return;const L=pMatch(n);if(!L.length)return;
+ const lks=new Set(L.map(x=>x.lk).filter(Boolean));if(n.lk)lks.add(n.lk);
+ const fin=(L.find(x=>x.lk)||{}).lk||n.lk||('g'+Math.random().toString(36).slice(2,8));
+ const grp=S.prob.filter(x=>x.id===n.id||L.includes(x)||(x.lk&&lks.has(x.lk)));
+ const nm=L[0].n;grp.forEach(x=>{x.lk=fin;x.n=nm});
+ if(!n.v){const s=L.find(x=>x.v>0);if(s)n.v=s.v}
+ if(!n.ic){const s=L.find(x=>x.ic);if(s)n.ic=s.ic}
+ if(!n.u){const s=L.find(x=>x.u);if(s)n.u=s.u}
+ save(true);renderProb()}
 function probClose(){
- PED=null;$('probOv').classList.add('hide');
+ const _id=PED&&PED.id;PED=null;$('probOv').classList.add('hide');
+ if(_id&&PNAMED===_id){PNAMED=null;pAutoLink(_id)}
  if(PFRESH){const n=S.prob.find(x=>x.id===PFRESH);PFRESH=null;
   if(n&&!n.n.trim()&&!n.v&&!n.q.length){pRemove([n.id]);save(true);renderProb();pUR()}}
 }
@@ -1379,7 +1395,9 @@ function probEdit(id,parentId){
  const h=document.createElement('div');h.className='pb2';box.appendChild(h);
  const plk=document.createElement('div');plk.className='note plink';plk.style.margin='0 0 8px';plk.style.display='none';box.appendChild(plk);
  const ni=document.createElement('input');ni.type='text';ni.placeholder=parentId?'What has to happen first?':'Problem or goal';ni.value=n.n;ni.maxLength=80;
- ni.oninput=()=>{pTouch();if(PFRESH===n.id&&ni.value.trim())PFRESH=null;n.n=ni.value;if(n.lk)S.prob.forEach(x=>{if(x.lk===n.lk)x.n=ni.value});save(true);renderProb()};box.appendChild(ni);
+ const pm=document.createElement('div');pm.className='note pmatch';pm.style.cssText='margin:6px 0 0;color:var(--y);display:none';
+ const pmUp=()=>{const L=pMatch(n);if(PNAMED===n.id&&L.length){const k=L.length;pm.textContent=(k>1?k+' boxes named "':'A box named "')+L[0].n+'" already exist'+(k>1?'':'s')+'. When you close this editor, this box is linked to '+(k>1?'them':'it')+' automatically.';pm.style.display=''}else pm.style.display='none'};
+ ni.oninput=()=>{pTouch();if(PFRESH===n.id&&ni.value.trim())PFRESH=null;n.n=ni.value;if(n.lk)S.prob.forEach(x=>{if(x.lk===n.lk)x.n=ni.value});PNAMED=n.id;pmUp();save(true);renderProb()};box.appendChild(ni);box.appendChild(pm);pmUp();
  {const k=n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id).length:0;if(k){const e=document.createElement('div');e.className='note';e.style.margin='6px 0 0';e.textContent='Linked with '+k+' other box'+(k>1?'es':'')+'. Renaming changes all linked boxes. Requirements stay separate, but the box stays locked while any linked box still has open requirements.';box.appendChild(e)}}
  const ci=document.createElement('input');ci.type='text';ci.inputMode='numeric';ci.placeholder='Cost (optional)';ci.style.marginTop='10px';
  if(ro){ci.readOnly=true;ci.value=n.v?(n.v/rate()).toLocaleString('en-US',{maximumFractionDigits:2}):''}
