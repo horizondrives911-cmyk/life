@@ -61,6 +61,19 @@ h1 .c,h1 svg{color:var(--acc)}
 @keyframes sheen{0%,55%{transform:translateX(0) skewX(-20deg);opacity:0}60%{opacity:1}85%,100%{transform:translateX(480%) skewX(-20deg);opacity:0}}
 @keyframes mpulse{50%{box-shadow:0 0 26px 4px rgba(194,107,255,.75),0 0 52px 8px rgba(194,107,255,.38)}}
 @media (prefers-reduced-motion:reduce){.pips i,.pips.lv3::before,.pips.lv3::after{animation:none!important}.face,.face::before,.face::after,.ab,.ab::before,.ab::after,.toast{animation:none!important}}
+/* moon coin */
+.mcw{white-space:nowrap}
+.mc{display:inline-block;position:relative;width:.95em;height:.95em;vertical-align:-.14em;margin-right:.22em;line-height:0}
+.mc svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 .1em rgba(194,107,255,.7))}
+.mc .sw{animation:mcsw 3.4s ease-in-out infinite}
+@keyframes mcsw{0%{transform:translateX(0)}42%,100%{transform:translateX(36px)}}
+.mc::before,.mc::after,.mc i{content:'';position:absolute;left:28%;top:22%;width:.16em;height:.16em;border-radius:50%;background:#EBCBFF;box-shadow:0 0 .22em #C26BFF;opacity:0;pointer-events:none;animation:mcup 2.6s ease-out infinite}
+.mc::after{left:64%;top:30%;width:.12em;height:.12em;animation-delay:1.2s}
+.mc i:nth-of-type(1){left:46%;top:8%;animation-delay:.5s;animation-duration:3s}
+.mc i:nth-of-type(2){left:12%;top:40%;animation-delay:1.8s;width:.11em;height:.11em}
+.mc i:nth-of-type(3){left:78%;top:12%;animation-delay:2.3s;width:.13em;height:.13em;animation-duration:2.9s}
+@keyframes mcup{0%{opacity:0;transform:translateY(.15em) scale(.6)}18%{opacity:1}100%{opacity:0;transform:translateY(-1.1em) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.mc .sw{animation:none!important}.mc::before,.mc::after,.mc i{display:none}}
 .rg{display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:12px;border:1px solid transparent}
 .rg.cur{border-color:var(--c);background:rgba(255,255,255,.04)}
 .rg.lock .rt2{opacity:.6}
@@ -316,6 +329,7 @@ h2 .q{margin-left:8px;text-transform:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A35C8"/><stop offset="1" stop-color="#3B1670"/></linearGradient><linearGradient id="mcs"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="mcc"><circle cx="12" cy="12" r="10.6"/></clipPath></defs></svg>
 <div class="wrap">
   <div class="head">
     <div>
@@ -787,6 +801,36 @@ function goSkills(){tab(4);$('tabs').scrollIntoView({behavior:'smooth',block:'st
 
 /* ---------- helpers ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MC_PATH='M10.73 5.93A6.2 6.2 0 1 0 18.07 13.27A5.2 5.2 0 0 1 10.73 5.93Z';
+const MCSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="url(#mcg)" stroke="#C26BFF" stroke-width="1.4"/><circle cx="12" cy="12" r="8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".8"/><path d="'+MC_PATH+'" fill="#F4E3FF"/><g clip-path="url(#mcc)"><g transform="rotate(25 12 12)"><rect class="sw" x="-9" y="-4" width="5" height="32" fill="url(#mcs)"/></g></g></svg>';
+const mcHTML=big=>'<span class="mc'+(big?' big':'')+'">'+MCSVG+(big?'<i></i><i></i><i></i>':'')+'</span>';
+const MO_RE=/(-?\d[\d.,]*) (months?|mo)\b/g,MO_SKIP='script,style,textarea,select,option,input,canvas,.mcw,[contenteditable]';
+function moonify(root,big){
+ if(!root)return;const nodes=[];
+ if(root.nodeType===3)nodes.push(root);
+ else{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))nodes.push(t)}
+ nodes.forEach(t=>{
+  const p=t.parentNode,pe=p&&(p.nodeType===1?p:p.parentElement);
+  if(!pe||pe.closest(MO_SKIP))return;
+  const v=t.nodeValue;MO_RE.lastIndex=0;if(!MO_RE.test(v))return;MO_RE.lastIndex=0;
+  const f=document.createDocumentFragment();let last=0,m;
+  while((m=MO_RE.exec(v))){f.appendChild(document.createTextNode(v.slice(last,m.index)));const w=document.createElement('span');w.className='mcw';w.innerHTML=mcHTML(big)+esc(m[0]);f.appendChild(w);last=m.index+m[0].length}
+  f.appendChild(document.createTextNode(v.slice(last)));p.replaceChild(f,t)})
+}
+const MOB=new MutationObserver(ms=>{const seen=new Set();ms.forEach(m=>{if(m.type==='characterData')seen.add(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===3||n.nodeType===1)seen.add(n)})});seen.forEach(n=>{if(n.isConnected)moonify(n)})});
+function drawCoin(c,x,y,sz){
+ c.save();c.translate(x,y);c.scale(sz/24,sz/24);
+ const g=c.createLinearGradient(0,0,0,24);g.addColorStop(0,'#7A35C8');g.addColorStop(1,'#3B1670');
+ c.shadowColor='rgba(194,107,255,.7)';c.shadowBlur=8;c.beginPath();c.arc(12,12,10.6,0,Math.PI*2);c.fillStyle=g;c.fill();c.shadowBlur=0;
+ c.lineWidth=1.4;c.strokeStyle='#C26BFF';c.stroke();
+ c.beginPath();c.arc(12,12,8,0,Math.PI*2);c.lineWidth=.8;c.strokeStyle='rgba(255,255,255,.28)';c.stroke();
+ c.fillStyle='#F4E3FF';c.fill(new Path2D(MC_PATH));
+ c.fillStyle='#EBCBFF';[[22.5,2.5,1],[25,9,.7],[1,4,.7]].forEach(([a,b,r])=>{c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fill()});
+ c.restore()}
+const MO_END=/\d.* months?$/;
+function mcFill(c,t,x,y,fs,maxW){
+ if(!MO_END.test(t)){c.fillText(clip(c,t,maxW),x,y);return}
+ const sz=Math.round(fs*.9),gap=Math.round(fs*.28);drawCoin(c,x,y-sz*.86,sz);c.fillText(clip(c,t,maxW-sz-gap),x+sz+gap,y)}
 const numI=s=>parseInt(String(s).replace(/\D/g,''))||0;
 const numF=s=>{const v=parseFloat(String(s).replace(',','.').replace(/[^0-9.]/g,''));return isFinite(v)?v:0};
 const rate=()=>S.settings.rate;
@@ -826,7 +870,7 @@ function debtMonths(debts,extra){
 function setInd(id,o){
  LAST.ind[id]=o;
  const el=$('i-'+id);el.className=(el.dataset.b||'irow')+(o.st?' s-'+o.st:'');
- $(id+'Num').textContent=o.num;fitText($(id+'Num'));$(id+'Unit').textContent=o.unit||'';
+ $(id+'Num').textContent=o.num;moonify($(id+'Num'),id==='lt');fitText($(id+'Num'));$(id+'Unit').textContent=o.unit||'';
  $(id+'Bar').style.width=Math.round((o.pct||0)*100)+'%';
  $(id+'Note').textContent=o.note||'';
 }
@@ -841,7 +885,7 @@ window.addEventListener('resize',()=>{fitAll();try{renderAchCard()}catch(e){}});
 function setMini(id,text,st,sub){
  LAST.mini[id]={text,st,sub};
  const el=$('m-'+id);el.className='mini'+(st?' s-'+st:'');
- el.querySelector('b').textContent=text;el.querySelector('.s2').textContent=sub||'';
+ el.querySelector('b').textContent=text;moonify(el.querySelector('b'));el.querySelector('.s2').textContent=sub||'';
  fitText(el.querySelector('b'));
 }
 
@@ -2016,13 +2060,13 @@ function drawSnap(prev){
   c.strokeStyle=LINE;c.lineWidth=2;c.beginPath();c.moveTo(350,y+32);c.lineTo(350,y+412+HX+PRH);c.stroke();
   c.save();c.translate(0,34);const x0=392;
   c.fillStyle=MUT;c.font=`600 26px ${F}`;c.fillText('LIFE TIME',x0,y+62);
-  c.fillStyle=lcol;let lfs=92;c.font=`700 ${lfs}px ${F}`;while(lfs>48&&c.measureText(lt.num).width>600){lfs-=4;c.font=`700 ${lfs}px ${F}`}c.fillText(clip(c,lt.num,600),x0,y+170);
+  c.fillStyle=lcol;let lfs=92;const hm=MO_END.test(lt.num);c.font=`700 ${lfs}px ${F}`;while(lfs>48&&c.measureText(lt.num).width+(hm?lfs*1.18:0)>600){lfs-=4;c.font=`700 ${lfs}px ${F}`}mcFill(c,lt.num,x0,y+170,lfs,600);
   bar(x0,y+204,600,18,lt.pct,lcol);
   c.fillStyle=MUT;c.font=`500 24px ${F}`;c.fillText(clip(c,lt.unit||'',600),x0,y+262);
   c.fillStyle=ACC;c.font=`500 26px ${F}`;c.fillText('Time is your currency.',x0,y+312);c.fillText('Price every purchase in it.',x0,y+346);c.restore();
   if(UN3.length){const bs=88,gp=44,tw=UN3.length*bs+(UN3.length-1)*gp,bx=692-tw/2;UN3.forEach((a,i)=>drawAchBadge(c,bx+i*(bs+gp),y+414,bs,a))}
   if(PRH){c.save();c.font=`600 26px ${F}`;c.textBaseline='alphabetic';c.textAlign='left';
-   const seg=[['Problems  ',MUT],[PC.solved+' solved','#5BE3A0'],['  ·  ',MUT],[PC.open+' open',TXT]],tw=seg.reduce((a,[t])=>a+c.measureText(t).width,0);
+   const seg=[[PC.open+' Problem'+(PC.open===1?'':'s'),PC.open?COL.r:TXT],['  ·  ',MUT],[PC.solved+' solved','#5BE3A0']],tw=seg.reduce((a,[t])=>a+c.measureText(t).width,0);
    let px=692-tw/2;const by=y+(UN3.length?546:456);seg.forEach(([t,col])=>{c.fillStyle=col;c.fillText(t,px,by);px+=c.measureText(t).width});c.restore()}
   y+=468+HX+PRH;
  }
@@ -2044,7 +2088,7 @@ function drawSnap(prev){
   const x=48+(i%2)*500,yy=y+Math.floor(i/2)*174;
   panel(x,yy,484,154);
   c.fillStyle=MUT;c.font=`600 23px ${F}`;c.fillText(q[0],x+32,yy+44);
-  c.fillStyle=COL[q[2]]||TXT;c.font=`700 46px ${F}`;c.fillText(clip(c,q[1],420),x+32,yy+98);
+  c.fillStyle=COL[q[2]]||TXT;c.font=`700 46px ${F}`;mcFill(c,q[1],x+32,yy+98,46,420);
   if(q[3]){c.fillStyle=MUT;c.font=`500 21px ${F}`;c.fillText(clip(c,String(q[3]),420),x+32,yy+134)}
  });
  y+=4*174+6;
@@ -2128,6 +2172,7 @@ async function shareSnap(){
 applyTheme();renderAll();calc();
 renderDisSettings();
 ACH_READY=true;
+moonify(document.body);MOB.observe(document.body,{childList:true,subtree:true,characterData:true});
 fitAll();try{document.fonts&&document.fonts.ready.then(fitAll)}catch(e){}
 (function(){const q=new URLSearchParams(location.search).get('tab'),m={income:0,expenses:1,assets:2,debts:3,skills:4,wishlist:5,goals:6};tab(q&&q in m?m[q]:0)})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{navigator.serviceWorker.register('life-time-sw.js',{scope:'./life-time.html'}).catch(()=>{})})}
