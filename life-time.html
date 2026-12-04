@@ -1283,7 +1283,7 @@ function renderProbNext(M,cash){
  if(bshow.length){const h2=document.createElement('div');h2.className='pt2';h2.textContent=PURG>=0?'Waiting for money':'Urgent or soon, waiting for money';box.appendChild(h2);bshow.forEach(n=>mkRow(n,true))}
  if(more>0){const m=document.createElement('button');m.className='fchip';m.style.cssText='margin:10px 0 0';m.textContent=PMORE?'Show less':'Show '+more+' more';m.onclick=()=>{PMORE=!PMORE;renderProbNext()};box.appendChild(m)}
  {const LG={};let T=0;S.prob.filter(n=>!n.d&&n.v>0&&EF[n.id]>=2).forEach(n=>{if(n.lk)LG[n.lk]=Math.max(LG[n.lk]||0,n.v);else T+=n.v});Object.values(LG).forEach(v=>{T+=v});
-  if(T>0){const x=Math.max(0,T-cash),e=document.createElement('div');e.className='tot2';e.textContent='Urgent and soon steps cost '+fmt(T)+' in total · '+(x>0?'you still need '+fmt(x):'your Guard cash covers it');box.appendChild(e)}}
+  if(T>0){const x=Math.max(0,T-cash),e=document.createElement('div');e.className='tot2';const EE=expTotal(),mm=v=>EE>0?' (≈ '+dur(v/EE)+')':'';e.textContent='Urgent and soon steps cost '+fmt(T)+mm(T)+' in total · '+(x>0?'you still need '+fmt(x)+mm(x):'your Guard cash covers it');box.appendChild(e)}}
  const ps=document.createElement('div');ps.className='ps';ps.textContent=`${cnt.money} waiting for money · ${cnt.locked} locked · ${cnt.done} done`;box.appendChild(ps);
 }
 function renderProb(){
