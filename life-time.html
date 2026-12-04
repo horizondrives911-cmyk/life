@@ -469,7 +469,7 @@ h2 .q{margin-left:8px;text-transform:none}
     <div class="ptree"><div class="forest" id="list-prob"></div></div>
     <button class="add" onclick="probAdd(null)">+ Add problem</button>
     <div class="note" id="probEmpty">No problems yet. Write the goal, then keep adding what has to happen first.</div>
-    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
+    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate, but a linked box stays locked until every copy's requirements are done. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
   </div>
 
   <div class="foot" id="foot"></div>
@@ -1110,9 +1110,20 @@ let PEL=[],PHIDE=false,PURG=-1,PMORE=false;
 const pMap=()=>{const M={};S.prob.forEach(n=>M[n.id]=n);return M};
 function pCounts(){const kid=new Set();S.prob.forEach(p=>p.q.forEach(id=>kid.add(id)));const R=S.prob.filter(n=>!kid.has(n.id));return {solved:R.filter(n=>n.d).length,open:R.filter(n=>!n.d).length}}
 const pCash=()=>S.assets.filter(a=>a.t==='g').reduce((s,a)=>s+a.v,0);
+const pIsRoot=id=>!S.prob.some(p=>p.q.includes(id));
+function pRef(n){
+ if(!n||!n.lk||pIsRoot(n.id))return null;
+ return S.prob.find(x=>x.lk===n.lk&&x.id!==n.id&&pIsRoot(x.id))||null;
+}
+const pOpen=(n,M)=>n.q.filter(id=>M[id]&&!M[id].d).length;
+function pLinkWait(n,M){
+ if(!n.lk||n.d||pOpen(n,M))return null;
+ return S.prob.find(x=>x.lk===n.lk&&x.id!==n.id&&!x.d&&pOpen(x,M))||null;
+}
 function pStat(n,M,cash){
  if(n.d)return 'done';
  if(n.q.some(id=>M[id]&&!M[id].d))return 'locked';
+ if(pLinkWait(n,M))return 'locked';
  if(n.v>0&&n.v>cash)return 'money';
  return 'ready';
 }
@@ -1126,6 +1137,7 @@ function pMoneyTxt(n,st,cash){
 }
 const pDesc=(id,M,set)=>{set=set||new Set();const n=M[id];if(!n)return set;n.q.forEach(x=>{if(!set.has(x)){set.add(x);pDesc(x,M,set)}});return set};
 function probAdd(parent){
+ if(parent&&pRef(parent))return;
  if(S.prob.length>=200){alert('Limit reached (200 steps).');return}
  const n={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:'',v:0,d:false,o:false,u:0,ic:'',lk:'',dt:'',q:[]};
  pSnap();S.prob.push(n);PFRESH=n.id;
@@ -1249,7 +1261,7 @@ function renderProb(){
   if(n.ic){const ie=document.createElement('div');ie.className='pi';ie.style.setProperty('--ic',EF[n.id]&&!n.d?UCOL[EF[n.id]]:'var(--mut)');ie.innerHTML=svg(n.ic,20);bx.appendChild(ie)}
   const t=document.createElement('b');t.textContent=(n.d?'✓ ':'')+(n.n||'Untitled');bx.appendChild(t);
   if(n.v>0){const c=document.createElement('small');c.textContent=cmpMoney(n.v);bx.appendChild(c)}
-  const sp=document.createElement('span');sp.className='ps2';sp.textContent=LBL[st];bx.appendChild(sp);
+  const sp=document.createElement('span');sp.className='ps2';sp.textContent=(st==='locked'&&pLinkWait(n,M))?'Locked · linked':LBL[st];bx.appendChild(sp);
   if(n.lk&&lc[n.lk]>1){const i=document.createElement('i');i.textContent='⛓'+lc[n.lk];i.title='Linked boxes';bx.appendChild(i)}
   const kids=n.q.filter(id=>M[id]&&!path.includes(id));
   if(kids.length&&n.o){const u=document.createElement('u');u.textContent='+'+kids.length;bx.appendChild(u)}
@@ -1308,7 +1320,10 @@ function pEdRefresh(){
  const M=pMap(),cash=pCash(),st=pStat(n,M,cash),box=$('probEd');
  box.className='modal pe st-'+st;
  const b=box.querySelector('.pb2'),m=box.querySelector('.pmoney');
- if(b)b.textContent=st==='done'?'Done':st==='locked'?'Locked':st==='money'?'Need money':'Ready';
+ const lw=pLinkWait(n,M);
+ if(b)b.textContent=st==='done'?'Done':st==='locked'?(lw?'Locked · linked':'Locked'):st==='money'?'Need money':'Ready';
+ const pl=box.querySelector('.plink');
+ if(pl){if(st==='locked'&&lw){const k=pOpen(lw,M),par=S.prob.find(x=>x.q.includes(lw.id));pl.textContent='Locked because a linked "'+(lw.n||'Untitled')+'" box still has '+k+' open requirement'+(k>1?'s':'')+(par?' (it sits under "'+(par.n||'Untitled')+'").':' (it is a top-level problem).');pl.style.display=''}else pl.style.display='none'}
  if(m){m.textContent=pMoneyTxt(n,st,cash);m.style.display=m.textContent?'':'none'}
  const dn=box.querySelector('.pdone');if(dn)dn.textContent=n.d?'Mark as not done':'Mark as done';
 }
@@ -1318,9 +1333,10 @@ function probEdit(id,parentId){
  const box=$('probEd'),ro=S.cur==='USD';box.innerHTML='';
  const pc=S.prob.filter(p=>p.q.includes(id)).length;
  const h=document.createElement('div');h.className='pb2';box.appendChild(h);
+ const plk=document.createElement('div');plk.className='note plink';plk.style.margin='0 0 8px';plk.style.display='none';box.appendChild(plk);
  const ni=document.createElement('input');ni.type='text';ni.placeholder=parentId?'What has to happen first?':'Problem or goal';ni.value=n.n;ni.maxLength=80;
  ni.oninput=()=>{pTouch();if(PFRESH===n.id&&ni.value.trim())PFRESH=null;n.n=ni.value;save(true);renderProb()};box.appendChild(ni);
- {const k=n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id).length:0;if(k){const e=document.createElement('div');e.className='note';e.style.margin='6px 0 0';e.textContent='Linked with '+k+' other box'+(k>1?'es':'')+'. Only “done” is shared, requirements stay separate.';box.appendChild(e)}}
+ {const k=n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id).length:0;if(k){const e=document.createElement('div');e.className='note';e.style.margin='6px 0 0';e.textContent='Linked with '+k+' other box'+(k>1?'es':'')+'. Requirements stay separate, but the box stays locked while any linked box still has open requirements.';box.appendChild(e)}}
  const ci=document.createElement('input');ci.type='text';ci.inputMode='numeric';ci.placeholder='Cost (optional)';ci.style.marginTop='10px';
  if(ro){ci.readOnly=true;ci.value=n.v?(n.v/rate()).toLocaleString('en-US',{maximumFractionDigits:2}):''}
  else{ci.value=n.v?n.v.toLocaleString('id-ID'):'';ci.oninput=()=>{pTouch();n.v=numI(ci.value);ci.value=n.v?n.v.toLocaleString('id-ID'):'';save(true);renderProb();pEdRefresh()}}
@@ -1339,17 +1355,18 @@ function probEdit(id,parentId){
  const dn=document.createElement('button');dn.className='btn pdone';dn.style.margin='0';dn.onclick=()=>probDone(n);
  r1.appendChild(dn);box.appendChild(r1);
  const r2=document.createElement('div');r2.className='row';
- const add=document.createElement('button');add.className='btn';add.style.margin='0';add.textContent='+ Requirement';add.onclick=()=>probAdd(n);r2.appendChild(add);
+ const add=document.createElement('button');add.className='btn';add.style.margin='0';add.textContent='+ Requirement';add.onclick=()=>probAdd(n);const REF=pRef(n);if(!REF)r2.appendChild(add);
  const opts=S.prob.filter(p=>p.id!==n.id);
- if(opts.length){const s=document.createElement('select');s.style.cssText='margin:0;min-height:48px';
+ if(opts.length&&!REF){const s=document.createElement('select');s.style.cssText='margin:0;min-height:48px';
   const pn=p=>{const q=S.prob.find(x=>x.q.includes(p.id));return (p.n||'Untitled')+(q?' — under '+(q.n||'Untitled'):' — top-level')};
   s.innerHTML='<option value="">Link existing…</option>'+opts.map(p=>`<option value="${esc(p.id)}">${esc(pn(p))}</option>`).join('');
   s.onchange=()=>{if(!s.value)return;const src=M[s.value];if(!src)return;pSnap();
    if(!src.lk)src.lk='g'+Math.random().toString(36).slice(2,8);
    const cl={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:src.n,v:src.v,d:!!n.d,o:false,u:src.u,ic:src.ic,lk:src.lk,dt:n.d?(n.dt||todayL()):'',q:[]};
    S.prob.push(cl);n.q.push(cl.id);n.o=false;save(true);renderProb();probEdit(id,parentId)};r2.appendChild(s)}
- box.appendChild(r2);
- {const mv=S.prob.filter(p=>p.id!==n.id&&!pDesc(n.id,M).has(p.id)&&p.id!==parentId&&!p.q.includes(n.id));
+ if(REF){const rn=document.createElement('div');rn.className='note';rn.style.margin='10px 0 0';rn.textContent='This box is linked to the top-level problem "'+(REF.n||'Untitled')+'". Add its requirements there, not here.';box.appendChild(rn)}
+ else box.appendChild(r2);
+ {const mv=S.prob.filter(p=>p.id!==n.id&&!pDesc(n.id,M).has(p.id)&&p.id!==parentId&&!p.q.includes(n.id)&&!pRef(p));
   if(mv.length||parentId){const s=document.createElement('select');s.style.cssText='margin:10px 0 0;min-height:48px;width:100%';
    s.innerHTML='<option value="">Move under…</option>'+(parentId?'<option value="__top">Make top-level problem</option>':'')+mv.map(p=>`<option value="${esc(p.id)}">${esc(p.n||'Untitled')}</option>`).join('');
    s.onchange=()=>{if(!s.value)return;pSnap();if(parentId){const o=M[parentId];o.q=o.q.filter(x=>x!==id)}if(s.value!=='__top'){const t=M[s.value];t.q.push(id);t.o=false;if(t.d){const tt=t.dt||todayL();[id,...pDesc(id,M)].forEach(k=>{if(M[k]&&!M[k].d){M[k].d=true;M[k].dt=tt}})}}pApply()};box.appendChild(s)}}
