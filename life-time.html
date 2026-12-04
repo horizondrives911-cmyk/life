@@ -1400,10 +1400,13 @@ function probEdit(id,parentId){
  r1.appendChild(dn);box.appendChild(r1);
  const r2=document.createElement('div');r2.className='row';
  const add=document.createElement('button');add.className='btn';add.style.margin='0';add.textContent='+ Requirement';add.onclick=()=>probAdd(n);const REF=pRef(n);if(!REF)r2.appendChild(add);
- const opts=S.prob.filter(p=>p.id!==n.id);
+ const exL=new Set([n.id,...n.q,...S.prob.filter(x=>x.q.includes(n.id)).map(x=>x.id)]),grpL=new Map(),opts=[];
+ S.prob.forEach(p=>{const k=p.lk||('#'+p.id);if(!grpL.has(k))grpL.set(k,[]);grpL.get(k).push(p)});
+ grpL.forEach((L,k)=>{if(n.lk&&k===n.lk)return;if(L.some(p=>exL.has(p.id)))return;opts.push(L)});
  if(opts.length&&!REF){const s=document.createElement('select');s.style.cssText='margin:0;min-height:48px';
-  const pn=p=>{const q=S.prob.find(x=>x.q.includes(p.id));return (p.n||'Untitled')+(q?' — under '+(q.n||'Untitled'):' — top-level')};
-  s.innerHTML='<option value="">Link existing…</option>'+opts.map(p=>`<option value="${esc(p.id)}">${esc(pn(p))}</option>`).join('');
+  const pn=L=>{const p=L[0],ps=[...new Set(L.map(x=>{const q=S.prob.find(z=>z.q.includes(x.id));return q?(q.n||'Untitled'):'top-level'}))],w=ps.length>2?ps.slice(0,2).join(', ')+' +'+(ps.length-2):ps.join(', ');return (p.n||'Untitled')+(p.v>0?' · '+fmt(p.v):'')+' · '+(w==='top-level'?w:'under '+w)};
+  opts.sort((a,b)=>(a[0].n||'Untitled').toLowerCase().localeCompare((b[0].n||'Untitled').toLowerCase())||pn(a).localeCompare(pn(b)));
+  s.innerHTML='<option value="">Link existing…</option>'+opts.map(L=>`<option value="${esc(L[0].id)}">${esc(pn(L))}</option>`).join('');
   s.onchange=()=>{if(!s.value)return;const src=M[s.value];if(!src)return;pSnap();
    if(!src.lk)src.lk='g'+Math.random().toString(36).slice(2,8);
    const cl={id:'p'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3),n:src.n,v:src.v,d:!!n.d,o:false,u:src.u,ic:src.ic,lk:src.lk,dt:n.d?(n.dt||todayL()):'',q:[]};
