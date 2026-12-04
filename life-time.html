@@ -235,6 +235,8 @@ input[readonly]{opacity:.7}
 .pnext .pr:last-of-type{margin-bottom:0}
 .pnext .pr b{flex:1;min-width:0;font:600 15px var(--body);overflow-wrap:anywhere}
 .pnext .pr small{display:block;font:400 12px var(--body);color:var(--mut)}
+.pnext .pt2{font:650 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--y);margin:12px 0 8px}.pnext .pr.blk{padding-left:12px}
+.pnext .tot2{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font:600 13px/1.4 var(--body);color:var(--y)}
 .pnext .ps{margin-top:10px;font-size:12px;color:var(--mut)}
 .pck{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--sc,var(--mut));background:transparent;color:var(--sc,var(--mut));font:700 16px var(--body);cursor:pointer;padding:0}
 .ptree{overflow-x:auto;padding:4px 0 10px;margin:0 -6px}
@@ -1201,15 +1203,17 @@ function renderProbNext(M,cash){
  const box=$('probNext');M=M||pMap();cash=cash==null?pCash():cash;
  const cnt={ready:0,locked:0,money:0,done:0},R=[];
  const EF=pEff(M);
- S.prob.forEach(n=>{const st=pStat(n,M,cash);cnt[st]++;if(st==='ready')R.push(n)});
+ const B=[];
+ S.prob.forEach(n=>{const st=pStat(n,M,cash);cnt[st]++;if(st==='ready')R.push(n);else if(st==='money'&&(PURG>=0?EF[n.id]===PURG:EF[n.id]>=2))B.push(n)});
+ B.sort((a,b)=>EF[b.id]-EF[a.id]);
  R.sort((a,b)=>EF[b.id]-EF[a.id]);
  if(PURG>=0)for(let i=R.length-1;i>=0;i--)if(EF[R[i].id]!==PURG)R.splice(i,1);
  box.innerHTML='';box.classList.toggle('hide',!S.prob.length);
  if(!S.prob.length)return;
  const h=document.createElement('div');h.className='pt';h.textContent='Next steps';box.appendChild(h);
  if(!R.length){const e=document.createElement('div');e.className='note';e.textContent=PURG>=0?'No ready steps with this urgency.':cnt.money?'Nothing ready. The next steps are waiting for money.':cnt.locked?'Nothing ready yet. Add what has to happen first under a locked step.':'All done.';box.appendChild(e)}
- const top=PURG>=0?R:(R.some(n=>EF[n.id]>=2)?R.filter(n=>EF[n.id]>=2):R),first=top.slice(0,3),show=PMORE?R.slice(0,40):first,more=R.length-first.length;
- show.forEach(n=>{
+ const top=PURG>=0?R:(R.some(n=>EF[n.id]>=2)?R.filter(n=>EF[n.id]>=2):R),first=top.slice(0,3),show=PMORE?R.slice(0,40):first,bfirst=B.slice(0,3),bshow=PMORE?B.slice(0,40):bfirst,more=R.length-first.length+B.length-bfirst.length;
+ const mkRow=(n,blk)=>{
   const r=document.createElement('div');r.className='pr';
   const b=document.createElement('button');b.className='pck';b.style.cssText='--sc:var(--acc)';b.textContent='○';b.onclick=()=>probDone(n);
   if(EF[n.id]){r.style.borderLeftColor=UCOL[EF[n.id]]}
@@ -1217,9 +1221,13 @@ function renderProbNext(M,cash){
   const ic=document.createElement('span');ic.className='pi2';
   [n,rt===n?null:rt].forEach(z=>{if(z&&z.ic){const e=document.createElement('span');e.style.color=EF[z.id]?UCOL[EF[z.id]]:'var(--mut)';e.innerHTML=svg(z.ic,20);if(z===rt&&z!==n)e.title=z.n||'';ic.appendChild(e)}});
   const t=document.createElement('b');t.textContent=n.n||'Untitled';
-  const sm=pMoneyTxt(n,'ready',cash);if(sm){const s2=document.createElement('small');s2.textContent=sm;t.appendChild(s2)}
-  r.append(b,t);if(ic.firstChild)r.append(ic);box.appendChild(r)});
+  const sm=pMoneyTxt(n,blk?'money':'ready',cash);if(sm){const s2=document.createElement('small');s2.textContent=sm;t.appendChild(s2)}
+  if(blk){r.classList.add('blk');const s3=t.querySelector('small');if(s3)s3.style.color='var(--y)';r.append(t)}else r.append(b,t);if(ic.firstChild)r.append(ic);box.appendChild(r)};
+ show.forEach(n=>mkRow(n,false));
+ if(bshow.length){const h2=document.createElement('div');h2.className='pt2';h2.textContent=PURG>=0?'Waiting for money':'Urgent or soon, waiting for money';box.appendChild(h2);bshow.forEach(n=>mkRow(n,true))}
  if(more>0){const m=document.createElement('button');m.className='fchip';m.style.cssText='margin:10px 0 0';m.textContent=PMORE?'Show less':'Show '+more+' more';m.onclick=()=>{PMORE=!PMORE;renderProbNext()};box.appendChild(m)}
+ {const T=S.prob.filter(n=>!n.d&&n.v>0&&EF[n.id]>=2).reduce((a,n)=>a+n.v,0);
+  if(T>0){const x=Math.max(0,T-cash),e=document.createElement('div');e.className='tot2';e.textContent='Urgent and soon steps cost '+fmt(T)+' in total · '+(x>0?'you still need '+fmt(x):'your Guard cash covers it');box.appendChild(e)}}
  const ps=document.createElement('div');ps.className='ps';ps.textContent=`${cnt.money} waiting for money · ${cnt.locked} locked · ${cnt.done} done`;box.appendChild(ps);
 }
 function renderProb(){
