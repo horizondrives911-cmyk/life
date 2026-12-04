@@ -250,7 +250,16 @@ input[readonly]{opacity:.7}
 .pnext .pr small{display:block;font:400 12px var(--body);color:var(--mut)}
 .pnext .pt2{font:650 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--y);margin:12px 0 8px}.pnext .pr.blk{padding-left:12px}
 .pnext .tot2{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font:600 13px/1.4 var(--body);color:var(--y)}
-.pnext .ps{margin-top:10px;font-size:12px;color:var(--mut)}
+.pnext .ps{margin-top:8px;font-size:12px;color:var(--mut)}
+.pnext .tot2{display:grid;grid-template-columns:auto 1fr auto;column-gap:14px;row-gap:6px;align-items:baseline}
+.pnext .tot2 .th{grid-column:1/-1;font:650 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0}
+.pnext .trw{display:contents}
+.pnext .trw span{font:600 13px var(--body);color:var(--mut);white-space:nowrap}
+.pnext .trw .tv{color:var(--y);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.pnext .trw.nd .tv{color:var(--r)}
+.pnext .trw.ok .tv{color:var(--g);grid-column:2/4;text-align:left}
+.pnext .trw span:last-child:not(.tv){color:var(--txt);text-align:left;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.pnext .tot2{column-gap:8px}.pnext .trw span{font-size:12px}.pnext .trw .tv{font-size:12.5px}}
 .pck{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--sc,var(--mut));background:transparent;color:var(--sc,var(--mut));font:700 16px var(--body);cursor:pointer;padding:0}
 .ptree{overflow-x:auto;padding:4px 0 10px;margin:0 -6px}
 .forest{display:flex;gap:26px;align-items:flex-start;width:max-content;margin:0 auto;padding:0 6px}
@@ -313,6 +322,11 @@ input[readonly]{opacity:.7}
 h2 .q{margin-left:8px;text-transform:none}
 .hint{font-size:13px;color:var(--mut);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:10px 0}
 .hide{display:none!important}
+.dcf{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1b222d;border:1px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.55);max-width:696px;margin:0 auto}
+.dcf span{flex:1 1 100%;font:600 13px/1.35 var(--body);color:var(--y)}
+.dcf .btn{flex:1;width:auto;margin:0;min-height:44px}
+.dcf #dok{background:var(--acc);color:var(--ink);border-color:var(--acc)}
+body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .foot{font-size:12px;color:var(--dim);text-align:center;margin:8px 0 20px}
 .foot.stale{color:var(--y)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
@@ -493,6 +507,7 @@ h2 .q{margin-left:8px;text-transform:none}
 
 <div class="ov hide" id="probHistOv" onclick="if(event.target===this)probHistClose()"><div class="modal" id="probHistBox"></div></div>
 
+<div class="dcf hide" id="dbar"><span id="dtxt"></span><button class="btn" id="dcancel" onclick="dCancel()">Cancel</button><button class="btn" id="dok" onclick="dConfirm()">Confirm</button></div>
 <div class="ov hide" id="snapOv" onclick="if(event.target===this)closeSnap()">
   <div class="modal">
     <h2>Snapshot</h2>
@@ -782,7 +797,21 @@ try{
  else{const o=localStorage.getItem(OLD);if(o){S=clean(JSON.parse(o));S.updated=new Date().toISOString()}}
 }catch(e){}
 if(!S)S=DEFAULT();
-const save=touch=>{if(touch)S.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{renderSkillsCard()}catch(e){}};
+const DK=['income','expenses','assets','debts'];
+const dSnap=()=>JSON.stringify(DK.map(k=>S[k]));
+let COMMIT=dSnap();
+const dIs=()=>dSnap()!==COMMIT;
+const dReset=()=>{COMMIT=dSnap()};
+const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
+const save=touch=>{
+ const dr=dIs();if(touch&&!dr)S.updated=new Date().toISOString();
+ try{if(dr)localStorage.setItem(KEY,JSON.stringify(dCom()));else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ try{renderSkillsCard()}catch(e){}try{dBar()}catch(e){}};
+function dCount(){const b=JSON.parse(COMMIT);let n=0;DK.forEach((k,i)=>{const a=S[k],o=b[i],m=Math.max(a.length,o.length);for(let j=0;j<m;j++)if(JSON.stringify(a[j])!==JSON.stringify(o[j]))n++});return n}
+function dBar(){const bar=$('dbar');if(!bar)return;const on=dIs();bar.classList.toggle('hide',!on);document.body.classList.toggle('hasdb',on);
+ if(on){const n=dCount()||1;$('dtxt').textContent=n+' change'+(n>1?'s':'')+' not saved yet. Numbers shown are a simulation.'}}
+function dConfirm(){COMMIT=dSnap();S.updated=new Date().toISOString();save(false);calc();dBar()}
+function dCancel(){const b=JSON.parse(COMMIT);DK.forEach((k,i)=>S[k]=b[i]);save(false);DK.forEach(renderList);calc();dBar()}
 function renderSkillsCard(){
  const box=$('skillsRows'),more=$('skillsMore'),card=$('skillsCard');if(!box)return;
  const L=S.skills.slice().sort((a,b)=>b.l-a.l);
@@ -1283,8 +1312,13 @@ function renderProbNext(M,cash){
  if(bshow.length){const h2=document.createElement('div');h2.className='pt2';h2.textContent=PURG>=0?'Waiting for money':'Urgent or soon, waiting for money';box.appendChild(h2);bshow.forEach(n=>mkRow(n,true))}
  if(more>0){const m=document.createElement('button');m.className='fchip';m.style.cssText='margin:10px 0 0';m.textContent=PMORE?'Show less':'Show '+more+' more';m.onclick=()=>{PMORE=!PMORE;renderProbNext()};box.appendChild(m)}
  {const LG={};let T=0;S.prob.filter(n=>!n.d&&n.v>0&&EF[n.id]>=2).forEach(n=>{if(n.lk)LG[n.lk]=Math.max(LG[n.lk]||0,n.v);else T+=n.v});Object.values(LG).forEach(v=>{T+=v});
-  if(T>0){const x=Math.max(0,T-cash),e=document.createElement('div');e.className='tot2';const EE=expTotal(),mm=v=>EE>0?' (≈ '+dur(v/EE)+')':'';e.textContent='Urgent and soon steps cost '+fmt(T)+mm(T)+' in total · '+(x>0?'you still need '+fmt(x)+mm(x):'your Guard cash covers it');box.appendChild(e)}}
- const ps=document.createElement('div');ps.className='ps';ps.textContent=`${cnt.money} waiting for money · ${cnt.locked} locked · ${cnt.done} done`;box.appendChild(ps);
+  if(T>0){const x=Math.max(0,T-cash),EE=expTotal(),mo=v=>EE>0?dur(v/EE).replace(' months',' mo'):'';const e=document.createElement('div');e.className='tot2';
+   const row=(a,b,c,cl)=>{const r=document.createElement('div');r.className='trw'+(cl?' '+cl:'');[a,b,c].forEach((t,k)=>{if(k===2&&!t&&cl==='ok')return;const d=document.createElement('span');d.textContent=t;if(k===1)d.className='tv';r.appendChild(d)});e.appendChild(r)};
+   const h=document.createElement('div');h.className='th';h.textContent='Urgent + soon';e.appendChild(h);
+   row('Total',fmt(T),mo(T));
+   if(x>0)row('Need',fmt(x),mo(x),'nd');else row('Need','Covered by Guard cash','','ok');
+   box.appendChild(e)}}
+ const ps=document.createElement('div');ps.className='ps';ps.textContent=`${cnt.money} need money · ${cnt.locked} locked · ${cnt.done} done`;box.appendChild(ps);
 }
 function renderProb(){
  const box=$('list-prob');if(!box)return;
@@ -1685,6 +1719,7 @@ function toastAch(a){
  setTimeout(()=>t.remove(),4000);
 }
 function checkAch(){
+ if(dIs())return;
  if(!S.first){const h=S.history[0];S.first=(h&&h.t)||S.updated||new Date().toISOString();save(false)}
  const newly=[],now=new Date().toISOString();
  S.ach.forEach(a=>{
@@ -1932,7 +1967,7 @@ const say=(t,bad)=>{const s=$('status');s.textContent=t;s.style.color=bad?'var(-
 
 function exportData(){
  try{
-  const data=Object.assign(clean(S),{exportedAt:new Date().toISOString()});
+  const data=Object.assign(clean(dCom()),{exportedAt:new Date().toISOString()});
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='life-time-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1954,14 +1989,14 @@ function importData(inp){
   const n=clean(r);
   if(!r.settings){n.settings=S.settings}
   if(!r.cur)n.cur=S.cur;
-  S=n;S.updated=new Date().toISOString();save(false);applyTheme();syncSettings();renderAll();calc();
+  S=n;S.updated=new Date().toISOString();dReset();save(false);applyTheme();syncSettings();renderAll();calc();
   say(`Imported: ${S.income.length} income, ${S.expenses.length} expenses, ${S.assets.length} assets, ${S.debts.length} debts.`);
  };
  rd.readAsText(f);
 }
 function resetData(){
  if(!confirm('Clear all data? Export a backup first if you need it.'))return;
- const n=DEFAULT();n.settings=S.settings;n.cur=S.cur;S=n;save(false);renderAll();calc();say('All data cleared.');
+ const n=DEFAULT();n.settings=S.settings;n.cur=S.cur;S=n;dReset();save(false);renderAll();calc();say('All data cleared.');
 }
 
 
@@ -2158,6 +2193,7 @@ function drawSnap(prev){
 }
 let snapBlob=null,snapUrl=null;
 async function openSnap(){
+ if(dIs()){alert('You have changes that are not confirmed yet. Confirm or cancel them first, then make the snapshot.');return}
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
  try{
   calc();
