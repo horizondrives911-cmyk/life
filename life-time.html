@@ -1335,8 +1335,8 @@ function probEdit(id,parentId){
  const h=document.createElement('div');h.className='pb2';box.appendChild(h);
  const plk=document.createElement('div');plk.className='note plink';plk.style.margin='0 0 8px';plk.style.display='none';box.appendChild(plk);
  const ni=document.createElement('input');ni.type='text';ni.placeholder=parentId?'What has to happen first?':'Problem or goal';ni.value=n.n;ni.maxLength=80;
- ni.oninput=()=>{pTouch();if(PFRESH===n.id&&ni.value.trim())PFRESH=null;n.n=ni.value;save(true);renderProb()};box.appendChild(ni);
- {const k=n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id).length:0;if(k){const e=document.createElement('div');e.className='note';e.style.margin='6px 0 0';e.textContent='Linked with '+k+' other box'+(k>1?'es':'')+'. Requirements stay separate, but the box stays locked while any linked box still has open requirements.';box.appendChild(e)}}
+ ni.oninput=()=>{pTouch();if(PFRESH===n.id&&ni.value.trim())PFRESH=null;n.n=ni.value;if(n.lk)S.prob.forEach(x=>{if(x.lk===n.lk)x.n=ni.value});save(true);renderProb()};box.appendChild(ni);
+ {const k=n.lk?S.prob.filter(x=>x.lk===n.lk&&x.id!==n.id).length:0;if(k){const e=document.createElement('div');e.className='note';e.style.margin='6px 0 0';e.textContent='Linked with '+k+' other box'+(k>1?'es':'')+'. Renaming changes all linked boxes. Requirements stay separate, but the box stays locked while any linked box still has open requirements.';box.appendChild(e)}}
  const ci=document.createElement('input');ci.type='text';ci.inputMode='numeric';ci.placeholder='Cost (optional)';ci.style.marginTop='10px';
  if(ro){ci.readOnly=true;ci.value=n.v?(n.v/rate()).toLocaleString('en-US',{maximumFractionDigits:2}):''}
  else{ci.value=n.v?n.v.toLocaleString('id-ID'):'';ci.oninput=()=>{pTouch();n.v=numI(ci.value);ci.value=n.v?n.v.toLocaleString('id-ID'):'';save(true);renderProb();pEdRefresh()}}
