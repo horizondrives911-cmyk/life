@@ -322,6 +322,13 @@ input[readonly]{opacity:.7}
 h2 .q{margin-left:8px;text-transform:none}
 .hint{font-size:13px;color:var(--mut);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:10px 0}
 .hide{display:none!important}
+.hm{cursor:pointer}.hm .hmgo{margin-left:auto;color:var(--mut);font-size:20px;line-height:1}
+.hmlife{margin-top:10px}.hmlife:empty{display:none}
+.hmr{display:flex;align-items:center;gap:10px;border-left:4px solid var(--mut);padding:2px 0 2px 10px;margin:0 0 10px}
+.hmr:last-of-type{margin-bottom:0}
+.hmr b{flex:1;min-width:0;font:600 15px var(--body);overflow-wrap:anywhere}
+.hmr small{display:block;font:400 12px var(--body);color:var(--mut)}
+.hmr .pi2{flex:none;display:flex;gap:6px}.hmr .pi2>span{display:flex}
 .dcf{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1b222d;border:1px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.55);max-width:696px;margin:0 auto}
 .dcf span{flex:1 1 100%;font:600 13px/1.35 var(--body);color:var(--y)}
 .dcf .btn{flex:1;width:auto;margin:0;min-height:44px}
@@ -402,6 +409,12 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
     <h2 style="display:flex;align-items:center;gap:6px">Skills<span class="chev" style="margin-left:auto">▾</span></h2>
     <div id="skillsRows"></div>
     <div id="skillsMore" class="hide"></div>
+  </div>
+
+  <div class="card deb hide hm" id="hmProb" style="margin-top:12px" onclick="goTab(7)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')goTab(7)">
+    <h2 style="display:flex;align-items:center;gap:6px"><span id="hmIco"></span>Urgent steps<span class="hmgo">›</span></h2>
+    <div id="hmRows"></div>
+    <div class="s2 hmlife" id="hmMore"></div>
   </div>
 
   <div class="card deb" id="debuff" style="margin-top:12px" data-acc="debBody" onclick="acc('debBody')">
@@ -1287,6 +1300,7 @@ function probDoneAsk(n,nb,lk,M){
 }
 function probUpdate(){if(!$('list-prob'))return;renderProb();pEdRefresh()}
 function renderProbNext(M,cash){
+ try{renderHomeProb()}catch(e){}
  const box=$('probNext');M=M||pMap();cash=cash==null?pCash():cash;
  const cnt={ready:0,locked:0,money:0,done:0},R=[];
  const EF=pEff(M);
@@ -1504,6 +1518,29 @@ $('tiers').innerHTML=`${TIERS.map(([k,name,ic,desc])=>`<div class="tier">
  <div id="list-assets-${k}"></div>
  <button class="add" id="add-assets-${k}" onclick="addTier('${k}')">+ Add asset</button>
 </div>`).join('')}`;
+
+function goTab(n){tab(n);const e=$('t'+n);if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function updateHome(){try{renderHomeProb()}catch(e){}}
+function renderHomeProb(){
+ const box=$('hmProb');if(!box)return;
+ const M=pMap(),cash=pCash(),EF=pEff(M),R=[],B=[];
+ S.prob.forEach(n=>{if(!(EF[n.id]>=2))return;const st=pStat(n,M,cash);if(st==='ready')R.push(n);else if(st==='money')B.push(n)});
+ const srt=(a,b)=>EF[b.id]-EF[a.id];R.sort(srt);B.sort(srt);
+ const all=R.map(n=>[n,0]).concat(B.map(n=>[n,1]));
+ box.classList.toggle('hide',!all.length);if(!all.length)return;
+ const rows=$('hmRows');rows.innerHTML='';
+ all.slice(0,3).forEach(([n,blk])=>{
+  const r=document.createElement('div');r.className='hmr';r.style.borderLeftColor=UCOL[EF[n.id]]||'var(--mut)';
+  let rt=n;{const sn=new Set([n.id]);for(;;){const pp=S.prob.find(x=>x.q.includes(rt.id));if(!pp||sn.has(pp.id))break;sn.add(pp.id);rt=pp}}
+  const t=document.createElement('b');t.textContent=n.n||'Untitled';
+  const sm=[rt!==n?(rt.n||'Untitled'):'',blk?pMoneyTxt(n,'money',cash):''].filter(Boolean).join(' · ');
+  if(sm){const s2=document.createElement('small');s2.textContent=sm;if(blk)s2.style.color='var(--y)';t.appendChild(s2)}
+  r.appendChild(t);
+  const ic=document.createElement('span');ic.className='pi2';
+  [n,rt===n?null:rt].forEach(z=>{if(z&&z.ic){const e=document.createElement('span');e.style.color=EF[z.id]?UCOL[EF[z.id]]:'var(--mut)';e.innerHTML=svg(z.ic,20);ic.appendChild(e)}});
+  if(ic.firstChild)r.appendChild(ic);rows.appendChild(r)});
+ $('hmMore').textContent=all.length>3?'+'+(all.length-3)+' more urgent or soon steps':'';
+}
 function addTier(t){S.assets.push({n:'',v:0,t});save(true);renderList('assets');calc()}
 function updateTiers(){
  const T=sumV(S.assets),E=expTotal(),th=S.settings.th;
@@ -1521,7 +1558,7 @@ function updateTiers(){
  $('lgp-l').style.color=T&&sub.l/T>0.05?'var(--r)':'';
  let h=TIERS[0][3];
  if(E){const need=th.lt[0]*E;h+=` Emergency target: ${fmt(need)} (${th.lt[0]} months of expenses), ${sub.g>=need?'reached':'short by '+fmt(need-sub.g)}.`}
- $('hint-g').textContent=h;
+ $('hint-g').textContent=h;updateHome();
 }
 
 /* ---------- tabs ---------- */
@@ -1595,7 +1632,7 @@ function updateHero(){
   `<b>The score</b> (now <b>${rk.score.toFixed(0)}</b> of 100): Financial Freedom 40% (full at 50%), Life Time 25% (full at 24 months), Saving Power 20% (full at 30% of income), debts 15% (full when none, zero at 6 months of expenses owed).<br><br>`+
   `<b>Mode</b> comes from four debuffs, each scored 0-5 points: local inflation ${pp.loc}, corruption ${pp.cor}, tax ${pp.tax}, crime ${pp.cri}. That is ${Math.round(md.pct)}% of the maximum. Easy up to ${th.lvlp[0]}%, Normal up to ${th.lvlp[1]}%, Hard up to ${th.lvlp[2]}%, Very Hard up to ${th.lvlp[3]}%, Nightmare up to ${th.lvlp[4]}%, Hell above.<div class="note" style="margin-top:8px">Tap anywhere here to close.</div>`;
 }
-$('snapBtn').innerHTML=svg('camera',20);$('logo').innerHTML=svg('sword',24);$('flameIco').innerHTML=svg('flame',16);
+$('snapBtn').innerHTML=svg('camera',20);$('logo').innerHTML=svg('sword',24);$('flameIco').innerHTML=svg('flame',16);$('hmIco').innerHTML=svg('bolt',16);
 
 /* ---------- fx: random bubbles and lightning ---------- */
 const FX_OK=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
