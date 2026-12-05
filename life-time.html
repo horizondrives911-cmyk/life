@@ -261,7 +261,8 @@ input[readonly]{opacity:.7}
 .pnext .trw span:last-child:not(.tv){color:var(--txt);text-align:left;font-variant-numeric:tabular-nums}
 @media(max-width:350px){.pnext .tot2{column-gap:8px}.pnext .trw span{font-size:12px}.pnext .trw .tv{font-size:12.5px}}
 .pck{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--sc,var(--mut));background:transparent;color:var(--sc,var(--mut));font:700 16px var(--body);cursor:pointer;padding:0}
-.ptree{overflow-x:auto;padding:4px 0 10px;margin:0 -6px}
+.ptree{overflow-x:auto;padding:18px 0 10px;margin:0 -6px;touch-action:pan-x pan-y}
+.pzm{flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pzm .fchip{height:32px;box-sizing:border-box;width:100%;min-width:0;margin:0;padding-left:0;padding-right:0;text-align:center;display:flex;align-items:center;justify-content:center}.pzm .fchip.zi{font-size:22px;line-height:1;font-weight:500}
 .forest{display:flex;gap:26px;align-items:flex-start;width:max-content;margin:0 auto;padding:0 6px}
 .pt-ul,.pt-ul ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;position:relative}
 .pt-ul ul{padding-top:24px}
@@ -505,12 +506,12 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   <div id="p7" class="card hide">
     <h2>Problems</h2>
     <div class="pnext" id="probNext"></div>
-    <div class="fbar" id="probBar" style="margin:0 0 10px;flex-direction:row;flex-wrap:wrap"><button class="fchip" style="flex:none" id="probHide" onclick="probToggleHide()">Hide done</button><button class="fchip" style="flex:none" id="probHistBtn" onclick="probHist()">History</button><span class="uredo"><button class="fchip" id="pUndo" title="Undo" aria-label="Undo" onclick="probUndo()">↶</button><button class="fchip" id="pRedo" title="Redo" aria-label="Redo" onclick="probRedo()">↷</button></span><div class="frow" id="probUrg" style="flex-basis:100%"></div></div>
+    <div class="fbar" id="probBar" style="margin:0 0 10px;flex-direction:row;flex-wrap:wrap"><button class="fchip" style="flex:none" id="probHide" onclick="probToggleHide()">Hide done</button><button class="fchip" style="flex:none" id="probHistBtn" onclick="probHist()">History</button><span class="uredo"><button class="fchip" id="pUndo" title="Undo" aria-label="Undo" onclick="probUndo()">↶</button><button class="fchip" id="pRedo" title="Redo" aria-label="Redo" onclick="probRedo()">↷</button></span><div class="frow" id="probUrg" style="flex-basis:100%"></div><div class="pzm"><button class="fchip zi" onclick="pzStep(1/1.2)" aria-label="Zoom out">−</button><button class="fchip" id="pzv" onclick="pzApply(1)" aria-label="Reset zoom">100%</button><button class="fchip zi" onclick="pzStep(1.2)" aria-label="Zoom in">+</button><button class="fchip" onclick="pzFit()">Fit</button></div></div>
     <div class="note hide" id="probNoMatch">No problems match this filter.</div>
     <div class="ptree"><div class="forest" id="list-prob"></div></div>
     <button class="add" onclick="probAdd(null)">+ Add problem</button>
     <div class="note" id="probEmpty">No problems yet. Write the goal, then keep adding what has to happen first.</div>
-    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate, but a linked box stays locked until every copy's requirements are done. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
+    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Pinch with two fingers, or use − + and Fit, to zoom the chart out. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate, but a linked box stays locked until every copy's requirements are done. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
   </div>
 
   <div class="foot" id="foot"></div>
@@ -1336,6 +1337,30 @@ function renderProbNext(M,cash){
    box.appendChild(e)}}
  const ps=document.createElement('div');ps.className='ps';ps.textContent=`${cnt.money} need money · ${cnt.locked} locked · ${cnt.done} done`;box.appendChild(ps);
 }
+
+let PZ=(()=>{try{const v=parseFloat(localStorage.getItem('life-time-pz'));return v>=.1&&v<=1.6?v:1}catch(e){return 1}})(),PZRAF=0;
+function pzApply(z,mx){
+ const pt=document.querySelector('.ptree'),fo=$('list-prob');if(!pt||!fo)return;
+ z=Math.max(.1,Math.min(1.6,z));const old=PZ;if(mx==null)mx=pt.clientWidth/2;
+ const c=(pt.scrollLeft+mx)/old;PZ=z;fo.style.zoom=z;pt.scrollLeft=c*z-mx;
+ $('pzv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('life-time-pz',String(z))}catch(e){}
+}
+const pzStep=f=>pzApply(PZ*f);
+function pzFit(){
+ const pt=document.querySelector('.ptree'),fo=$('list-prob');if(!pt||!fo)return;
+ fo.style.zoom=1;PZ=1;const w=pt.scrollWidth,h=pt.scrollHeight,cw=pt.clientWidth-12,ch=innerHeight-28;
+ pzApply(Math.min(1,cw/w,ch/h));pt.scrollLeft=0;
+ window.scrollTo({top:Math.max(0,pt.getBoundingClientRect().top+scrollY-10)});
+}
+(function(){
+ const pt=document.querySelector('.ptree');if(!pt)return;
+ $('list-prob').style.zoom=PZ;$('pzv').textContent=Math.round(PZ*100)+'%';
+ let d0=0,z0=1;const tl=e=>[...e.touches].filter(t=>pt.contains(t.target));
+ const dist=l=>Math.hypot(l[0].clientX-l[1].clientX,l[0].clientY-l[1].clientY);
+ pt.addEventListener('touchstart',e=>{const l=tl(e);if(l.length===2&&e.touches.length===2){const d=dist(l);if(d>40){d0=d;z0=PZ;return}}d0=0},{passive:true});
+ pt.addEventListener('touchmove',e=>{const l=tl(e);if(d0&&l.length===2&&e.touches.length===2){e.preventDefault();const z=z0*dist(l)/d0,mx=(l[0].clientX+l[1].clientX)/2-pt.getBoundingClientRect().left;if(PZRAF)return;PZRAF=requestAnimationFrame(()=>{PZRAF=0;pzApply(z,mx)})}else d0=0},{passive:false});
+ const stop=()=>{d0=0};pt.addEventListener('touchend',stop,{passive:true});pt.addEventListener('touchcancel',stop,{passive:true});
+})();
 function renderProb(){
  const box=$('list-prob');if(!box)return;
  const M=pMap(),cash=pCash(),pt=box.closest('.ptree'),sl=pt?pt.scrollLeft:0;
