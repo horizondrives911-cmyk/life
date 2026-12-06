@@ -169,6 +169,9 @@ h1 .c,h1 svg{color:var(--acc)}
 .icard .rt:has(.pcp) .lab{font-size:10px!important}
 .icard .rt .pcp{margin:0 0 0 auto;padding:0 5px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(255,255,255,.04);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:9.5px;font-weight:650;line-height:1.55;white-space:nowrap;letter-spacing:0}
 .icard .rt .lab:has(+.pcp){padding-right:0}
+.mini .mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px}
+.mini .mrow .s2{white-space:nowrap}
+.mini .pcp{margin:0;padding:0 7px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(255,255,255,.04);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:11px;font-weight:650;line-height:1.6;white-space:nowrap;letter-spacing:0}
 .deb [data-acc],.deb .closer,.deb h2,.deb .drow{-webkit-user-select:none;user-select:none}
 .deb .closer{cursor:pointer}
 .icard{margin:0;padding:14px;min-width:0}
@@ -297,6 +300,25 @@ input[readonly]{opacity:.7}
 .uredo{display:flex;gap:6px;margin-left:auto}.uredo .fchip{min-width:44px;font-size:16px;padding:5px 10px}.uredo .fchip:disabled{opacity:.35;cursor:default}
 .pbx .pi{display:flex;justify-content:center;color:var(--ic,var(--mut));margin:0 0 4px}
 .pnext .pi2{flex:none;display:flex;gap:6px;min-height:20px}.pnext .pi2>span{display:flex}
+.nfd{margin:10px 0;border:1px solid var(--line);border-radius:16px;background:rgba(21,25,34,.5);overflow:hidden}
+.nfh{display:flex;align-items:stretch}
+.nfb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:56px;background:none;border:0;color:var(--txt);font:600 16px var(--body);text-align:left;cursor:pointer}
+.nfi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:var(--c);background:rgba(255,255,255,.04);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid var(--c);flex:none}
+.nfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nfc{color:var(--mut);font-size:13px;font-weight:550}
+.nfv{color:var(--mut);width:14px;text-align:center}
+.nfe{width:50px;flex:none;background:none;border:0;border-left:1px solid var(--line);color:var(--mut);font-size:22px;cursor:pointer}
+.nnl{border-top:1px solid var(--line);padding:4px 10px 10px}
+.nnr{display:flex;align-items:flex-start;gap:10px;padding:8px 2px}
+.nck{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);background:none;color:#0B0D12;display:grid;place-items:center;margin-top:1px;cursor:pointer;padding:0}
+.nnr.dn .nck{background:var(--c)}
+.ntt{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--txt);font:550 15px var(--body);padding:3px 0;cursor:pointer;overflow-wrap:anywhere}
+.ntt small{display:block;color:var(--mut);font-weight:400;font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nnr.dn .ntt{color:var(--mut);text-decoration:line-through}
+.nadd{display:block;width:100%;margin-top:6px;min-height:44px;border:1px dashed var(--c);border-radius:12px;background:none;color:var(--c);font:600 14px var(--body);cursor:pointer}
+.ncol{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 0}.ncol button{height:34px;border-radius:10px;border:2px solid transparent;background:var(--c);cursor:pointer;padding:0}.ncol button.on{border-color:#fff}
+#noteEd .row{display:flex;gap:10px}#noteEd .row .btn{flex:1;width:auto;min-width:0}
+#noteEd textarea{width:100%;min-height:180px;font:15px/1.5 var(--body);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical;margin-top:10px;box-sizing:border-box}
 .icg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 0}.icg button{min-height:36px;padding:0;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ic,var(--mut));display:flex;align-items:center;justify-content:center;cursor:pointer}.icg button.on{border-color:var(--ic,var(--acc));background:rgba(255,255,255,.07)}
 .urg{display:flex;gap:6px;margin:12px 0 0}.urg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mut);font:600 12px var(--body);cursor:pointer;padding:0}
 .urg button.on{color:var(--ink);background:var(--uc,var(--mut));border-color:var(--uc,var(--mut))}.urg button:first-child.on{background:var(--mut)}
@@ -446,7 +468,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 
   <div id="p1" class="card hide">
     <h2>Expenses</h2>
-    <div class="tot"><div class="grid2"><div class="mini"><b id="tot1m">-</b><span class="s2">per month</span></div><div class="mini"><b id="tot1d">-</b><span class="s2">per day (break-even)</span></div></div></div>
+    <div class="tot"><div class="grid2"><div class="mini"><b id="tot1m">-</b><div class="mrow"><span class="s2">per month</span><span class="pcp" id="tot1p" style="display:none"></span></div></div><div class="mini"><b id="tot1d">-</b><span class="s2">per day (break-even)</span></div></div></div>
     <div class="ronote ronote-el hide">USD view: switch to IDR to edit amounts.</div>
     <div id="f-expenses"></div>
     <div id="list-expenses"></div>
@@ -508,6 +530,15 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
     <div class="note" style="margin-top:8px">Auto goals unlock by themselves from your numbers, once your expenses are set. Cancel an unlock if you were only testing: it can unlock again after the condition turns false and then true. Tiers: Common is plain, Rare glows, Epic is animated. Export, import and delete live in Settings, under Achievements.</div>
   </div>
 
+  <div id="p8" class="card hide">
+    <h2>Notes</h2>
+    <input id="nSearch" type="text" placeholder="Search notes…" autocomplete="off" style="margin:0 0 4px">
+    <div id="list-notes"></div>
+    <button class="add" onclick="nfAdd()">+ Add folder</button>
+    <div class="note" id="nEmpty">No folders yet. Make a folder for a topic, then keep your ideas inside it.</div>
+    <div class="note" style="margin-top:8px">Tap a folder to open or close it. Tap the circle on a note when you have used the idea: it is crossed out and moves to the bottom. Tap a note to write the details, move it to another folder, or change its order. The ⋯ button edits the folder: name, icon, color and order.</div>
+  </div>
+
   <div id="p7" class="card hide">
     <h2>Problems</h2>
     <div class="pnext" id="probNext"></div>
@@ -522,6 +553,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="foot" id="foot"></div>
 </div>
 
+<div class="ov hide" id="noteOv" onclick="if(event.target===this)nClose()"><div class="modal" id="noteEd"></div></div>
 <div class="ov hide" id="probOv" onclick="if(event.target===this)probClose()"><div class="modal pe" id="probEd"></div></div>
 
 <div class="ov hide" id="probHistOv" onclick="if(event.target===this)probHistClose()"><div class="modal" id="probHistBox"></div></div>
@@ -572,6 +604,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 
     <div class="sec"><h3>Status colors</h3>
       <div class="fld"><span class="t">Saving Power: yellow if surplus is under (% of income)</span><div class="in"><input id="sSp" type="text" inputmode="decimal"></div></div>
+      <div class="fld"><span class="t">Expenses: yellow if above (% of income), red above 100%</span><div class="in"><input id="sEx" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Life Time (months): red under, yellow under</span><div class="in"><input id="sLt0" type="text" inputmode="decimal"><input id="sLt1" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Financial Freedom (%): red under, yellow under</span><div class="in"><input id="sFf0" type="text" inputmode="decimal"><input id="sFf1" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Net worth (% of freedom target): red under, yellow under</span><div class="in"><input id="sNw0" type="text" inputmode="decimal"><input id="sNw1" type="text" inputmode="decimal"></div></div>
@@ -601,6 +634,15 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <button class="btn" onclick="achResetStarters()">Reset to 39 starter achievements</button>
       <button class="btn danger" onclick="achDeleteAll()">Delete all achievements</button>
       <div class="status" id="achStatus"></div>
+    </div>
+
+    <div class="sec"><h3>Notes</h3>
+      <button class="btn" onclick="notesExport()">⬇ Export notes (.json)</button>
+      <label class="btn" for="notesImp" style="margin-bottom:0">⬆ Import notes (.json)</label>
+      <input type="file" id="notesImp" accept=".json,application/json" class="hide" onchange="notesImport(this)">
+      <button class="btn danger" onclick="notesDeleteAll()">Delete all notes</button>
+      <div class="note">A separate backup for your folders and notes. Importing adds to what you have: folders with the same name are merged, and notes that already exist are skipped. Your notes are also included in the main data export.</div>
+      <div class="status" id="notesStatus"></div>
     </div>
 
     <div class="sec"><h3>Data</h3>
@@ -745,12 +787,21 @@ const svg=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 
 /* ---------- state ---------- */
 const DEFAULT=()=>({app:'life-time',version:3,cur:'IDR',
- settings:{rate:16000,growth:4,infLocal:15,infIntl:3,corr:1,corrV:2,tax:0,theme:'dungeon',th:{sp:10,lt:[6,12],ff:[10,50],nw:[0,50],cat:[5,25,50],inf:[3,5,9,12,14],tax:[0,10,20,30,39],lvl:[1,4,7,10,14],lvlp:[10,30,50,70,90],w:[1,1,1,1]},crime:1,doom:'2030-01-01'},
- name:'',dis:{yt:0,ig:0,tt:0,extra:[],fs:null,best:0},income:[],expenses:[],assets:[],debts:[],skills:[],wishlist:[],prob:[],history:[],achV:5,first:null,ach:ACH_PRESETS(),updated:null});
+ settings:{rate:16000,growth:4,infLocal:15,infIntl:3,corr:1,corrV:2,tax:0,theme:'dungeon',th:{sp:10,ex:80,lt:[6,12],ff:[10,50],nw:[0,50],cat:[5,25,50],inf:[3,5,9,12,14],tax:[0,10,20,30,39],lvl:[1,4,7,10,14],lvlp:[10,30,50,70,90],w:[1,1,1,1]},crime:1,doom:'2030-01-01'},
+ name:'',dis:{yt:0,ig:0,tt:0,extra:[],fs:null,best:0},income:[],expenses:[],assets:[],debts:[],skills:[],wishlist:[],prob:[],notes:[],history:[],achV:5,first:null,ach:ACH_PRESETS(),updated:null});
 
 function cleanAch(i){
  const x=Number(i.v),iso=v=>typeof v==='string'&&!isNaN(new Date(v))?v.slice(0,40):null;
  return {n:String(i.n==null?'':i.n).slice(0,40),ic:ACH_ICONS.includes(i.ic)?i.ic:'star',c:Math.max(0,Math.min(7,parseInt(i.c)||0)),t:Math.max(0,Math.min(2,parseInt(i.t)||0)),m:ACH_KEYS.includes(i.m)?i.m:'',o:i.o==='<='?'<=':'>=',v:isFinite(x)?Math.max(-1e13,Math.min(1e13,x)):0,hm:Math.max(0,Math.min(600,Math.round((Number(i.hm)||0)*1000)/1000)),sk:String(i.sk==null?'':i.sk).slice(0,60),d:iso(i.d),s:iso(i.s),b:Math.max(0,Math.min(1e13,Number(i.b)||0)),z:!!i.z,h:!!i.h};
+}
+const NCOL=['#71E6F2','#5B9DFF','#A98BFF','#FF7BBE','#FF7A66','#FF9A5C','#F5B14C','#5BE3A0'];
+const NIC=['camera','brain','scroll','flame','star','book','laptop','phone','rocket','target','heart','gem','compass','flag','bolt','crown'];
+const nid=()=>'n'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+function cleanNotes(r){
+ const seen=new Set(),uid=v=>{let x=String(v||'').replace(/\W/g,'').slice(0,16);while(!x||seen.has(x))x=nid();seen.add(x);return x};
+ return (Array.isArray(r)?r:[]).slice(0,60).map(f=>{f=f&&typeof f==='object'?f:{};
+  return {id:uid(f.id),n:String(f.n==null?'':f.n).slice(0,40),ic:NIC.includes(f.ic)?f.ic:'camera',c:Math.max(0,Math.min(7,parseInt(f.c)||0)),o:f.o!==false,
+   q:(Array.isArray(f.q)?f.q:[]).slice(0,500).map(x=>{x=x&&typeof x==='object'?x:{};return {id:uid(x.id),t:String(x.t==null?'':x.t).slice(0,120),b:String(x.b==null?'':x.b).slice(0,4000),d:!!x.d}})}})
 }
 const PIC=['wrench','bike','coin','briefcase','home','heart','book','person','laptop','phone','cart','plane','flag','shield','bolt','rocket'];
 function splitShared(N){
@@ -793,7 +844,7 @@ function clean(r){
   cur:r.cur==='USD'?'USD':'IDR',
   settings:{rate,growth,corr:(()=>{const v=Number(s.corr);return Number(s.corrV)===2?([0,1,2,3].includes(v)?v:1):([0,1,2].includes(v)?v+1:1)})(),corrV:2,tax:pc(s.tax,0,100),infLocal:pc(s.infLocal,15,1000),infIntl:pc(s.infIntl,3,1000),
    theme:'dungeon',
-   th:{sp:pc(th.sp,10,1000),lt:pair(th.lt,[6,12]),ff:pair(th.ff,[10,50]),nw:pair(th.nw,[0,50]),cat:(c=>c[0]===10&&c[1]===25&&c[2]===50?[5,25,50]:c)(pair(th.cat,[5,25,50])),inf:pair(th.inf,[3,5,9,12,14]),tax:pair(th.tax,[0,10,20,30,39]),lvl:pair(th.lvl,[1,4,7,10,14]),lvlp:pair(th.lvlp,[10,30,50,70,90]),w:pair(th.w,[1,1,1,1])},crime:[0,1,2,3].includes(Number(s.crime))?Number(s.crime):1,doom:/^\d{4}-\d{2}-\d{2}$/.test(String(s.doom))?String(s.doom):'2030-01-01'},
+   th:{sp:pc(th.sp,10,1000),ex:pc(th.ex,80,1000),lt:pair(th.lt,[6,12]),ff:pair(th.ff,[10,50]),nw:pair(th.nw,[0,50]),cat:(c=>c[0]===10&&c[1]===25&&c[2]===50?[5,25,50]:c)(pair(th.cat,[5,25,50])),inf:pair(th.inf,[3,5,9,12,14]),tax:pair(th.tax,[0,10,20,30,39]),lvl:pair(th.lvl,[1,4,7,10,14]),lvlp:pair(th.lvlp,[10,30,50,70,90]),w:pair(th.w,[1,1,1,1])},crime:[0,1,2,3].includes(Number(s.crime))?Number(s.crime):1,doom:/^\d{4}-\d{2}-\d{2}$/.test(String(s.doom))?String(s.doom):'2030-01-01'},
   name:String(r.name==null?'':r.name).slice(0,24),
   dis:(()=>{const d=r.dis&&typeof r.dis==='object'?r.dis:{},lv=v=>Math.max(0,Math.min(4,parseInt(v)||0));return {yt:lv(d.yt),ig:lv(d.ig),tt:lv(d.tt),extra:arr(d.extra).slice(0,10).map(i=>({n:nm(i.n),l:lv(i.l)})),fs:typeof d.fs==='string'&&!isNaN(new Date(d.fs))?d.fs.slice(0,40):null,best:Math.max(0,Math.min(1e5,Number(d.best)||0))}})(),
   income:fr(r.income),expenses:fr(r.expenses),
@@ -801,7 +852,7 @@ function clean(r){
   debts:arr(r.debts).map(i=>({n:nm(i.n),v:nv(i.v),r:pc(i.r,0,1000),p:nv(i.p)})),
   skills:arr(r.skills).map(i=>({n:nm(i.n),l:Math.max(0,Math.min(3,parseInt(i.l)||0))})),
   wishlist:arr(r.wishlist).map(i=>({n:nm(i.n),v:nv(i.v),c:Math.max(0,Math.min(2,parseInt(i.c)||0))})),
-  prob:cleanProb(r.prob),
+  prob:cleanProb(r.prob),notes:cleanNotes(r.notes),
   history:arr(r.history).filter(h=>typeof h.t==='string'&&!isNaN(new Date(h.t))).slice(-120).map(h=>({t:h.t.slice(0,40),I:nv(h.I),E:nv(h.E),A:nv(h.A),D:nv(h.D),sp:sv(h.sp),nw:sv(h.nw)})),
   achV:5,first:typeof r.first==='string'&&!isNaN(new Date(r.first))?r.first.slice(0,40):null,
   ach:(()=>{if(!(Number(r.achV)>=3&&Array.isArray(r.ach)))return ACH_PRESETS();const L=arr(r.ach).slice(0,120).map(cleanAch);
@@ -949,6 +1000,7 @@ function calc(){
  $('linked').innerHTML=lk.length?'<div class="note" style="margin:8px 0 4px">Debt installments (from the Debts tab, counted automatically):</div>'+lk.map(d=>`<div class="note">• ${esc(d.n||'Debt')}: ${fmt(d.p)} / mo</div>`).join('')+'<div style="height:10px"></div>':'';
  $('tot0m').textContent=fmt(I)+' / month';$('tot0s').textContent=(E?`≈ ${dur(I/E)} of life · `:'')+`${fmt(I/30)} per day · ${fmt(I*12)} per year`;
  $('tot1m').textContent=fmt(E);$('tot1d').textContent=fmt(E/30);
+ {const c=$('tot1p'),on=I>0&&E>0;c.style.display=on?'':'none';if(on){c.textContent=Math.round(E/I*100)+'%';c.style.setProperty('--c',E>I?'var(--r)':E>I*th.ex/100?'var(--y)':'var(--g)');c.title='Expenses as a share of income'}}
  $('tot3').textContent=fmt(D);$('tot3s').textContent=E&&D?`total debts · ≈ ${dur(D/E)}`:'total debts';
  S.debts.forEach((a,i)=>{const el=$('dt-'+i);if(el)el.textContent=E&&a.v?'≈ '+dur(a.v/E)+' of life':''});$('tot3i').textContent=fmt(S.debts.reduce((s,d)=>s+d.v*(d.r||0)/1200,0));
  S.assets.forEach((a,i)=>{const el=$('at-'+i);if(el)el.textContent=E&&a.v?'≈ '+dur(a.v/E)+' of life':''});
@@ -1194,7 +1246,7 @@ function initFilters(){
 function renderAll(){
  const ro=S.cur==='USD';
  initFilters();
- renderAchCard();renderAchEditor();renderProb();
+ renderAchCard();renderAchEditor();renderProb();renderNotes();
  ['income','expenses','assets','debts','skills','wishlist'].forEach(renderList);
  ['income','expenses','debts','wishlist'].forEach(k=>$('add-'+k).classList.toggle('hide',ro));
  ['g','c','l'].forEach(x=>$('add-assets-'+x).classList.toggle('hide',ro));
@@ -1542,6 +1594,123 @@ function probEdit(id,parentId){
  $('probOv').classList.remove('hide');pEdRefresh();
  if(!n.n)setTimeout(()=>ni.focus(),50);
 }
+/* ---------- notes ---------- */
+let NQ='',NED=null,NFRESH=null;
+const nFold=id=>S.notes.find(x=>x.id===id);
+function nShow(f){return f.q.filter(x=>!x.d).concat(f.q.filter(x=>x.d))}
+function renderNotes(){
+ const box=$('list-notes');if(!box)return;box.innerHTML='';
+ const q=NQ.trim().toLowerCase();let shown=0;
+ S.notes.forEach(f=>{
+  const L=nShow(f).filter(x=>!q||(x.t||'').toLowerCase().includes(q)||(x.b||'').toLowerCase().includes(q));
+  if(q&&!L.length)return;shown++;
+  const open=q?true:f.o!==false;
+  const w=document.createElement('div');w.className='nfd';w.style.setProperty('--c',NCOL[f.c]);
+  const h=document.createElement('div');h.className='nfh';
+  const b=document.createElement('button');b.className='nfb';b.onclick=()=>{if(q)return;f.o=!open;save(false);renderNotes()};
+  b.innerHTML='<span class="nfi">'+svg(f.ic,22)+'</span><span class="nfn"></span><span class="nfc"></span><span class="nfv">'+(open?'▾':'▸')+'</span>';
+  b.querySelector('.nfn').textContent=f.n||'Untitled folder';b.querySelector('.nfc').textContent=f.q.length;
+  const e=document.createElement('button');e.className='nfe';e.textContent='⋯';e.setAttribute('aria-label','Edit folder');e.onclick=()=>nfEdit(f.id);
+  h.append(b,e);w.appendChild(h);
+  if(open){
+   const lst=document.createElement('div');lst.className='nnl';
+   L.forEach(x=>{
+    const r=document.createElement('div');r.className='nnr'+(x.d?' dn':'');
+    const ck=document.createElement('button');ck.className='nck';ck.setAttribute('aria-label',x.d?'Mark as not used':'Mark as used');ck.innerHTML=x.d?svg('check',16):'';
+    ck.onclick=()=>{x.d=!x.d;save(false);if(x.d)sfxGo('done');renderNotes()};
+    const t=document.createElement('button');t.className='ntt';t.onclick=()=>nEdit(f.id,x.id);t.textContent=x.t||'Untitled';
+    if(x.b){const sm=document.createElement('small');sm.textContent=x.b.replace(/\s+/g,' ').slice(0,90);t.appendChild(sm)}
+    r.append(ck,t);lst.appendChild(r)});
+   if(!L.length&&!q){const em=document.createElement('div');em.className='note';em.style.margin='6px 2px';em.textContent='Empty folder.';lst.appendChild(em)}
+   if(!q){const a=document.createElement('button');a.className='nadd';a.textContent='+ Add note';a.onclick=()=>nAdd(f.id);lst.appendChild(a)}
+   w.appendChild(lst)}
+  box.appendChild(w)});
+ $('nEmpty').classList.toggle('hide',!!S.notes.length);
+ if(q&&!shown){const em=document.createElement('div');em.className='note';em.textContent='No notes match your search.';box.appendChild(em)}
+}
+$('nSearch').oninput=()=>{NQ=$('nSearch').value;renderNotes()};
+function nfAdd(){const f={id:nid(),n:'',ic:NIC[S.notes.length%NIC.length],c:S.notes.length%NCOL.length,o:true,q:[]};S.notes.push(f);NFRESH=f.id;save(false);renderNotes();nfEdit(f.id)}
+function nAdd(fid){const f=nFold(fid);if(!f)return;const x={id:nid(),t:'',b:'',d:false};f.q.unshift(x);f.o=true;NFRESH=x.id;save(false);renderNotes();nEdit(fid,x.id)}
+function nClose(){
+ const ed=NED;NED=null;$('noteOv').classList.add('hide');
+ if(ed&&NFRESH){const f=nFold(ed.f);
+  if(f){if(ed.n&&NFRESH===ed.n){const x=f.q.find(y=>y.id===ed.n);if(x&&!x.t.trim()&&!x.b.trim())f.q=f.q.filter(y=>y!==x)}
+   else if(!ed.n&&NFRESH===ed.f&&!f.n.trim()&&!f.q.length)S.notes=S.notes.filter(y=>y!==f)}}
+ NFRESH=null;save(false);renderNotes()}
+function nfEdit(fid){
+ const f=nFold(fid);if(!f)return;NED={f:fid};const box=$('noteEd');box.innerHTML='';
+ const ni=document.createElement('input');ni.type='text';ni.placeholder='Folder name';ni.maxLength=40;ni.value=f.n;ni.oninput=()=>{f.n=ni.value;if(NFRESH===fid&&ni.value.trim())NFRESH=null;save(false);renderNotes()};box.appendChild(ni);
+ const cr=document.createElement('div');cr.className='ncol';NCOL.forEach((col,k)=>{const b=document.createElement('button');b.style.setProperty('--c',col);b.className=f.c===k?'on':'';b.setAttribute('aria-label','Color '+(k+1));b.onclick=()=>{f.c=k;save(false);renderNotes();nfEdit(fid)};cr.appendChild(b)});box.appendChild(cr);
+ const ig=document.createElement('div');ig.className='icg';ig.style.setProperty('--ic',NCOL[f.c]);
+ NIC.forEach(k=>{const b=document.createElement('button');b.innerHTML=svg(k,20);b.className=f.ic===k?'on':'';b.title=k;b.onclick=()=>{f.ic=k;save(false);renderNotes();nfEdit(fid)};ig.appendChild(b)});box.appendChild(ig);
+ const i=S.notes.indexOf(f),rm=document.createElement('div');rm.className='row';rm.style.marginTop='12px';
+ const up=document.createElement('button'),dn=document.createElement('button');
+ [up,dn].forEach((b,k)=>{b.className='btn';b.style.margin='0';b.textContent=k?'▼ Move down':'▲ Move up'});
+ up.disabled=i<=0;dn.disabled=i>=S.notes.length-1;
+ const mv=d=>{const j=S.notes.indexOf(f)+d;if(j<0||j>=S.notes.length)return;const k=S.notes.indexOf(f);S.notes[k]=S.notes[j];S.notes[j]=f;save(false);renderNotes();nfEdit(fid)};
+ up.onclick=()=>mv(-1);dn.onclick=()=>mv(1);rm.append(up,dn);box.appendChild(rm);
+ const r3=document.createElement('div');r3.className='row';r3.style.marginTop='12px';
+ const x=document.createElement('button');x.className='btn danger';x.style.margin='0';x.textContent='Delete folder';
+ x.onclick=()=>{const k=f.q.length;if(k&&!confirm('Delete "'+(f.n||'Untitled folder')+'" and its '+k+' note'+(k>1?'s':'')+'?'))return;S.notes=S.notes.filter(y=>y!==f);NFRESH=null;nClose()};
+ const cl=document.createElement('button');cl.className='btn';cl.style.margin='0';cl.textContent='Close';cl.onclick=nClose;
+ r3.append(x,cl);box.appendChild(r3);$('noteOv').classList.remove('hide');
+ if(!f.n)setTimeout(()=>ni.focus(),50)}
+function nEdit(fid,id){
+ const f=nFold(fid),n=f&&f.q.find(y=>y.id===id);if(!n)return;NED={f:fid,n:id};const box=$('noteEd');box.innerHTML='';
+ const ni=document.createElement('input');ni.type='text';ni.placeholder='Title';ni.maxLength=120;ni.value=n.t;ni.oninput=()=>{n.t=ni.value;if(NFRESH===id&&ni.value.trim())NFRESH=null;save(false);renderNotes()};box.appendChild(ni);
+ const ta=document.createElement('textarea');ta.placeholder='Details (optional): script, points, links…';ta.maxLength=4000;ta.value=n.b;ta.oninput=()=>{n.b=ta.value;if(NFRESH===id&&ta.value.trim())NFRESH=null;save(false);renderNotes()};box.appendChild(ta);
+ const dn=document.createElement('button');dn.className='btn'+(n.d?' sel':'');dn.style.marginTop='10px';dn.textContent=n.d?'✓ Used (tap to undo)':'Mark as used';dn.onclick=()=>{n.d=!n.d;save(false);if(n.d)sfxGo('done');renderNotes();nEdit(fid,id)};box.appendChild(dn);
+ const grp=f.q.filter(y=>!!y.d===!!n.d),gi=grp.indexOf(n),rm=document.createElement('div');rm.className='row';rm.style.marginTop='10px';
+ const up=document.createElement('button'),dd=document.createElement('button');
+ [up,dd].forEach((b,k)=>{b.className='btn';b.style.margin='0';b.textContent=k?'▼ Move down':'▲ Move up'});
+ up.disabled=gi<=0;dd.disabled=gi>=grp.length-1;
+ const mv=d=>{const j=gi+d;if(j<0||j>=grp.length)return;const a=f.q.indexOf(n),c=f.q.indexOf(grp[j]);f.q[a]=grp[j];f.q[c]=n;save(false);renderNotes();nEdit(fid,id)};
+ up.onclick=()=>mv(-1);dd.onclick=()=>mv(1);rm.append(up,dd);box.appendChild(rm);
+ const others=S.notes.filter(y=>y!==f);
+ if(others.length){const s=document.createElement('select');s.style.cssText='margin:10px 0 0;min-height:48px;width:100%';
+  s.innerHTML='<option value="">Move to folder…</option>'+others.map(y=>`<option value="${esc(y.id)}">${esc(y.n||'Untitled folder')}</option>`).join('');
+  s.onchange=()=>{const t=nFold(s.value);if(!t)return;f.q=f.q.filter(y=>y!==n);t.q.unshift(n);t.o=true;NFRESH=null;NED=null;save(false);$('noteOv').classList.add('hide');renderNotes()};box.appendChild(s)}
+ const r3=document.createElement('div');r3.className='row';r3.style.marginTop='12px';
+ const x=document.createElement('button');x.className='btn danger';x.style.margin='0';x.textContent='Delete';x.onclick=()=>{f.q=f.q.filter(y=>y!==n);NFRESH=null;nClose()};
+ const cl=document.createElement('button');cl.className='btn';cl.style.margin='0';cl.textContent='Close';cl.onclick=nClose;
+ r3.append(x,cl);box.appendChild(r3);$('noteOv').classList.remove('hide');
+ if(!n.t&&!n.b)setTimeout(()=>ni.focus(),50)}
+const notesSay=(t,bad)=>{const e=$('notesStatus');e.textContent=t;e.style.color=bad?'var(--r)':'var(--g)'};
+const nCount=L=>L.reduce((a,f)=>a+f.q.length,0);
+function notesExport(){
+ try{
+  const data={app:'life-time-notes',version:1,exportedAt:new Date().toISOString(),notes:JSON.parse(JSON.stringify(S.notes))};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='life-time-notes-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  notesSay('Exported '+S.notes.length+' folder'+(S.notes.length===1?'':'s')+' with '+nCount(S.notes)+' note'+(nCount(S.notes)===1?'':'s')+'.');
+ }catch(e){notesSay('Export failed.',true)}
+}
+function notesImport(inp){
+ const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ if(f.size>1500000){notesSay('File is too large.',true);return}
+ const rd=new FileReader();rd.onerror=()=>notesSay('Could not read the file.',true);
+ rd.onload=()=>{
+  let r;try{r=JSON.parse(rd.result)}catch(e){notesSay('Not a valid JSON file.',true);return}
+  const list=Array.isArray(r)?r:(r&&r.app==='life-time-notes'&&Array.isArray(r.notes)?r.notes:null);
+  if(!list){notesSay('This is not a Life Time notes file.',true);return}
+  const inc=cleanNotes(list),nk=t=>String(t||'').trim().toLowerCase(),key=x=>nk(x.t)+'|'+nk(x.b);
+  let nf=0,add=0,skip=0;
+  inc.forEach(g=>{
+   let f=nk(g.n)?S.notes.find(y=>nk(y.n)===nk(g.n)):null;
+   if(!f){if(S.notes.length>=60){skip+=g.q.length;return}f={id:nid(),n:g.n,ic:g.ic,c:g.c,o:true,q:[]};S.notes.push(f);nf++}
+   const have=new Set(f.q.map(key));
+   g.q.forEach(x=>{if(have.has(key(x))||f.q.length>=500){skip++;return}have.add(key(x));f.q.push({id:nid(),t:x.t,b:x.b,d:x.d});add++})});
+  save(false);renderNotes();
+  notesSay('Added '+add+' note'+(add===1?'':'s')+' and '+nf+' new folder'+(nf===1?'':'s')+', skipped '+skip+' (already there).',add===0&&skip>0);
+ };
+ rd.readAsText(f);
+}
+function notesDeleteAll(){
+ if(!S.notes.length){notesSay('There are no notes to delete.',true);return}
+ if(!confirm('Delete ALL folders and notes? Export first if you want a backup.'))return;
+ S.notes=[];NQ='';$('nSearch').value='';save(false);renderNotes();notesSay('All notes deleted.');
+}
 function addItem(key){
  const t={income:{n:'',v:0,f:'m',k:1},expenses:{n:'',v:0,f:'m',k:1},assets:{n:'',v:0,u:0,q:0,pr:0},debts:{n:'',v:0,r:0,p:0},skills:{n:'',l:0},wishlist:{n:'',v:0,c:0}};
  if(key==='wishlist'){const f=FIL.wishlist;if(f.c>=0)t.wishlist.c=f.c;if(f.q){f.q='';initFilters()}}
@@ -1610,9 +1779,9 @@ function updateTiers(){
 }
 
 /* ---------- tabs ---------- */
-const TABS=[['Income','coin'],['Expenses','scroll'],['Assets','chest'],['Debts','skull'],['Skills','book'],['Wishlist','bag'],['Goals','target'],['Problems','compass']];
+const TABS=[['Income','coin'],['Expenses','scroll'],['Assets','chest'],['Debts','skull'],['Skills','book'],['Wishlist','bag'],['Goals','target'],['Problems','compass'],['Notes','brain']];
 $('tabs').innerHTML=TABS.map(([l,ic],i)=>`<button id="t${i}" onclick="tab(${i})">${svg(ic,18)}${l}</button>`).join('');
-function tab(n){sfxTab();TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
+function tab(n){sfxTab();if(n===8)renderNotes();TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
 function goGoals(){tab(6);$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ---------- indicator cards ---------- */
@@ -1987,7 +2156,7 @@ const FIELDS=[
 
  ['sTax',()=>S.settings.tax||0,v=>{S.settings.tax=v>100?100:v}],
  ['sInfG',()=>S.settings.infIntl,v=>{S.settings.infIntl=v}],
- ['sSp',()=>S.settings.th.sp,v=>{S.settings.th.sp=v}],
+ ['sSp',()=>S.settings.th.sp,v=>{S.settings.th.sp=v}],['sEx',()=>S.settings.th.ex,v=>{S.settings.th.ex=v}],
  ['sLt0',()=>S.settings.th.lt[0],v=>{S.settings.th.lt[0]=v}],['sLt1',()=>S.settings.th.lt[1],v=>{S.settings.th.lt[1]=v}],
  ['sFf0',()=>S.settings.th.ff[0],v=>{S.settings.th.ff[0]=v}],['sFf1',()=>S.settings.th.ff[1],v=>{S.settings.th.ff[1]=v}],
  ['sNw0',()=>S.settings.th.nw[0],v=>{S.settings.th.nw[0]=v}],['sNw1',()=>S.settings.th.nw[1],v=>{S.settings.th.nw[1]=v}],
@@ -2206,7 +2375,8 @@ function drawSnap(prev){
  let cx=0,cr0=0;const chipPos=dbc.map(t=>{const w=mc2.measureText(t).width+40;if(cx+w>904&&cx>0){cx=0;cr0++}const p={t,x:cx,r:cr0,w};cx+=w+14;return p});
  const UNL=achUnlocked(),UN3=UNL.slice(0,3),ACHH=0,HX=UN3.length?100:0,PC=pCounts(),PRH=PC.solved+PC.open?48:0;
  const CHR=dbc.length?cr0+1:0,DEBH=LAST.deb?(80+CHR*62+70+24):0;
- const W=1080,H=160+468+HX+PRH+250+702+SKH+ACHH+DEBH+224+70,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const AT=['g','c','l'].map(k=>({k,v:S.assets.reduce((a,x)=>a+((x.t||'g')===k?x.v:0),0)})).filter(x=>x.v>0),ATT=AT.reduce((a,x)=>a+x.v,0),ASX=174;
+ const W=1080,H=160+468+HX+PRH+250+702+ASX+SKH+ACHH+DEBH+224+70,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  const COL={g:'#5BE3A0',y:'#F5B14C',r:'#FF7A66',n:'#A3AAB7',a:'#71E6F2',o:'#FF9A5C'},TXT='#F3F5F7',MUT='#A3AAB7',ACC='#71E6F2',PANEL='#151922',LINE='rgba(163,170,183,.22)',DEB='#A98BFF';
  c.fillStyle='#0B0D12';c.fillRect(0,0,W,H);
  const g=c.createRadialGradient(W,0,0,W,0,760);g.addColorStop(0,'rgba(113,230,242,.12)');g.addColorStop(1,'rgba(113,230,242,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -2264,15 +2434,19 @@ function drawSnap(prev){
  const nw=LAST.mini.nw||{text:'-'},df=LAST.mini.df||{text:'-'};
  const cells=[['NET WORTH',nw.text,nw.st,nw.sub],['DEBT-FREE IN',df.text,df.st,df.sub],
   ['DISTRACTION',(LAST.dis||{}).text||'-',['g','y','r','r','r'][(LAST.dis||{lv:0}).lv],(LAST.dis||{}).sub||''],['AI DOOMSDAY',(LAST.doom||{}).text||'-',null,(LAST.doom||{}).sub||''],
-  ['INCOME / MONTH',fmt(LAST.I),null,''],['EXPENSES / MONTH',fmt(LAST.E),null,''],['ASSETS',fmt(LAST.A),null,''],['DEBTS',fmt(LAST.D),null,'']];
+  ['INCOME / MONTH',fmt(LAST.I),null,''],['EXPENSES / MONTH',fmt(LAST.E),null,''],['ASSETS',fmt(LAST.A),null,''],['DEBTS',fmt(LAST.D),null,LAST.E&&LAST.D?'≈ '+dur(LAST.D/LAST.E)+' of expenses':'']];
  cells.forEach((q,i)=>{
-  const x=48+(i%2)*500,yy=y+Math.floor(i/2)*174;
-  panel(x,yy,484,154);
+  const x=i<4?48+(i%2)*500:i===6?548:48,yy=y+(i<4?Math.floor(i/2)*174:i===4?348:i===5?522:i===6?348:696),pw=i===7?984:484,ph=i===6?328:154;
+  panel(x,yy,pw,ph);
   c.fillStyle=MUT;c.font=`600 23px ${F}`;c.fillText(q[0],x+32,yy+44);
+  if(i===5&&LAST.I>0&&LAST.E>0){const r=LAST.E/LAST.I,pt=Math.round(r*100)+'%',cc=r>1?COL.r:r>(S.settings.th.ex||80)/100?COL.y:COL.g;
+   c.save();c.font=`700 21px ${F}`;const cw=c.measureText(pt).width+28,cx=x+452-cw,cy=yy+18;rr(c,cx,cy,cw,36,18);c.globalAlpha=.16;c.fillStyle=cc;c.fill();c.globalAlpha=1;c.strokeStyle=cc;c.lineWidth=2;c.stroke();c.fillStyle=cc;c.fillText(pt,cx+14,cy+26);c.restore()}
   c.fillStyle=COL[q[2]]||TXT;c.font=`700 46px ${F}`;if(i===1||i===3)c.fillText(clip(c,q[1],420),x+32,yy+98);else mcFill(c,q[1],x+32,yy+98,46,420);
   if(q[3]){c.fillStyle=MUT;c.font=`500 21px ${F}`;c.fillText(clip(c,String(q[3]),420),x+32,yy+134)}
+  if(i===6&&AT.length&&ATT>0)AT.forEach((t,j)=>{const ry=yy+138+j*62;c.fillStyle=MUT;c.font=`600 22px ${F}`;c.textAlign='left';c.fillText(SHORT[t.k],x+32,ry+14);
+   bar(x+32,ry+26,330,18,t.v/ATT,TCOL[t.k]);const pp=t.v/ATT*100;c.fillStyle=TXT;c.font=`700 24px ${F}`;c.textAlign='right';c.fillText((pp<1?'<1':Math.round(pp))+'%',x+452,ry+43);c.textAlign='left'});
  });
- y+=4*174+6;
+ y+=4*174+6+ASX;
 
  if(SKN){
   panel(48,y,984,SKH-24);
