@@ -1494,14 +1494,18 @@ function probEdit(id,parentId){
  PIC.forEach(k=>{const b=document.createElement('button');b.innerHTML=svg(k,20);b.className=n.ic===k?'on':'';b.title=k;b.onclick=()=>{pSnap();n.ic=n.ic===k?'':k;save(true);renderProb();probEdit(id,parentId)};ig.appendChild(b)});
  box.appendChild(ig);
  const ig0=document.createElement('div');ig0.className='note';ig0.style.margin='6px 0 0';ig0.textContent='Icon color follows urgency. Tap the chosen icon again to remove it.';box.appendChild(ig0);
- {const par=parentId&&M[parentId];
-  if(par){const sib=par.q.filter(x=>M[x]),ix=sib.indexOf(id);
-   if(sib.length>1&&ix>=0){
-    const rm=document.createElement('div');rm.className='row';rm.style.marginTop='10px';
-    const mvb=(txt,dir)=>{const b=document.createElement('button');b.className='btn';b.style.margin='0';b.textContent=txt;const j=ix+dir;b.disabled=j<0||j>=sib.length;
-     b.onclick=()=>{pSnap();const q=par.q,a=q.indexOf(id),c=q.indexOf(sib[j]);q[a]=sib[j];q[c]=id;save(true);renderProb();probEdit(id,parentId)};return b};
-    rm.append(mvb('◀ Move left',-1),mvb('Move right ▶',1));box.appendChild(rm);
-    const rn=document.createElement('div');rn.className='note';rn.style.margin='6px 0 0';rn.textContent='Position '+(ix+1)+' of '+sib.length+' under "'+(par.n||'Untitled')+'". Only changes the order in the chart.';box.appendChild(rn)}}}
+ {const par=parentId&&M[parentId];let sib=null,swap=null,where='';
+  if(par){sib=par.q.filter(x=>M[x]);where='under "'+(par.n||'Untitled')+'"';swap=(a,c)=>{const q=par.q,i=q.indexOf(a),k=q.indexOf(c);q[i]=c;q[k]=a}}
+  else if(!parentId){const kid=new Set();S.prob.forEach(p=>p.q.forEach(x=>kid.add(x)));
+   if(!kid.has(id)){const EF2=pEff(M);sib=S.prob.filter(x=>!kid.has(x.id)&&!(PHIDE&&x.d)&&(PURG<0||[x.id,...pDesc(x.id,M)].some(k=>EF2[k]===PURG))).map(x=>x.id);where='among the top-level problems';
+    swap=(a,c)=>{const L=S.prob,i=L.findIndex(x=>x.id===a),k=L.findIndex(x=>x.id===c);const t=L[i];L[i]=L[k];L[k]=t}}}
+  const ix=sib?sib.indexOf(id):-1;
+  if(sib&&sib.length>1&&ix>=0){
+   const rm=document.createElement('div');rm.className='row';rm.style.marginTop='10px';
+   const mvb=(txt,dir)=>{const b=document.createElement('button');b.className='btn';b.style.margin='0';b.textContent=txt;const j=ix+dir;b.disabled=j<0||j>=sib.length;
+    b.onclick=()=>{pSnap();swap(id,sib[j]);save(true);renderProb();probEdit(id,parentId)};return b};
+   rm.append(mvb('◀ Move left',-1),mvb('Move right ▶',1));box.appendChild(rm);
+   const rn=document.createElement('div');rn.className='note';rn.style.margin='6px 0 0';rn.textContent='Position '+(ix+1)+' of '+sib.length+' '+where+'. Only changes the order in the chart.';box.appendChild(rn)}}
  const r1=document.createElement('div');r1.className='row';
  const dn=document.createElement('button');dn.className='btn pdone';dn.style.margin='0';dn.onclick=()=>probDone(n);
  r1.appendChild(dn);box.appendChild(r1);
@@ -2225,6 +2229,10 @@ function drawSnap(prev){
   const o=LAST.ind[id]||{num:'-'},col=COL[o.st]||COL.n;
   panel(x,y,484,230);
   c.fillStyle=MUT;c.font=`600 23px ${F}`;c.fillText(lab,x+32,y+46);
+  if(o.chip){c.save();c.font=`700 21px ${F}`;c.textAlign='left';const cw=c.measureText(o.chip).width+28,cx=x+452-cw,cy=y+18,ch=36;
+   rr(c,cx,cy,cw,ch,18);
+   c.globalAlpha=.16;c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=2;c.stroke();
+   c.fillStyle=col;c.fillText(o.chip,cx+14,cy+26);c.restore()}
   c.fillStyle=col;c.font=`700 56px ${F}`;c.fillText(clip(c,o.num,420),x+32,y+118);
   bar(x+32,y+146,420,14,o.pct,col);
   c.fillStyle=MUT;c.font=`500 21px ${F}`;c.fillText(clip(c,o.unit||'',420),x+32,y+198);
