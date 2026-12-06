@@ -351,7 +351,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;text-align:center;font:600 15px var(--body);background:rgba(21,25,34,.5);border:1px solid rgba(163,170,183,.4);color:var(--txt);border-radius:12px;min-height:48px;cursor:pointer;margin-top:10px;text-transform:none;letter-spacing:0}
 .btn:hover{border-color:var(--acc);color:var(--acc)}
 .btn.danger{color:var(--r)}
-.btn:disabled{opacity:.35;cursor:default;pointer-events:none}
+.btn:disabled{opacity:.35;cursor:default}
 .status{font-size:13px;margin-top:10px;min-height:18px;color:var(--mut)}
 </style>
 </head>
@@ -1433,7 +1433,7 @@ function probHist(){
  const c=document.createElement('button');c.className='btn';c.textContent='Close';c.onclick=probHistClose;box.appendChild(c);
  $('probHistOv').classList.remove('hide');
 }
-let PED=null;
+let PED=null,PMVT=0;
 let PFRESH=null,PNAMED=null;
 const pNorm=t=>String(t||'').trim().toLowerCase();
 function pMatch(n){
@@ -1451,7 +1451,7 @@ function pAutoLink(id){
  if(!n.u){const s=L.find(x=>x.u);if(s)n.u=s.u}
  save(true);renderProb()}
 function probClose(){
- const _id=PED&&PED.id;PED=null;$('probOv').classList.add('hide');
+ PMVT=0;const _id=PED&&PED.id;PED=null;$('probOv').classList.add('hide');
  if(_id&&PNAMED===_id){PNAMED=null;pAutoLink(_id)}
  if(PFRESH){const n=S.prob.find(x=>x.id===PFRESH);PFRESH=null;
   if(n&&!n.n.trim()&&!n.v&&!n.q.length){pRemove([n.id]);save(true);renderProb();pUR()}}
@@ -1494,18 +1494,22 @@ function probEdit(id,parentId){
  PIC.forEach(k=>{const b=document.createElement('button');b.innerHTML=svg(k,20);b.className=n.ic===k?'on':'';b.title=k;b.onclick=()=>{pSnap();n.ic=n.ic===k?'':k;save(true);renderProb();probEdit(id,parentId)};ig.appendChild(b)});
  box.appendChild(ig);
  const ig0=document.createElement('div');ig0.className='note';ig0.style.margin='6px 0 0';ig0.textContent='Icon color follows urgency. Tap the chosen icon again to remove it.';box.appendChild(ig0);
- {const par=parentId&&M[parentId];let sib=null,swap=null,where='';
-  if(par){sib=par.q.filter(x=>M[x]);where='under "'+(par.n||'Untitled')+'"';swap=(a,c)=>{const q=par.q,i=q.indexOf(a),k=q.indexOf(c);q[i]=c;q[k]=a}}
-  else if(!parentId){const kid=new Set();S.prob.forEach(p=>p.q.forEach(x=>kid.add(x)));
-   if(!kid.has(id)){const EF2=pEff(M);sib=S.prob.filter(x=>!kid.has(x.id)&&!(PHIDE&&x.d)&&(PURG<0||[x.id,...pDesc(x.id,M)].some(k=>EF2[k]===PURG))).map(x=>x.id);where='among the top-level problems';
-    swap=(a,c)=>{const L=S.prob,i=L.findIndex(x=>x.id===a),k=L.findIndex(x=>x.id===c);const t=L[i];L[i]=L[k];L[k]=t}}}
-  const ix=sib?sib.indexOf(id):-1;
-  if(sib&&sib.length>1&&ix>=0){
+ {const sibInfo=()=>{const M2=pMap();
+   if(parentId){const par=M2[parentId];if(!par)return null;return {sib:par.q.filter(x=>M2[x]),where:'under "'+(par.n||'Untitled')+'"',swap:(a,c)=>{const q=par.q,i=q.indexOf(a),k=q.indexOf(c);q[i]=c;q[k]=a}}}
+   const kid=new Set();S.prob.forEach(p=>p.q.forEach(x=>kid.add(x)));if(kid.has(id))return null;
+   const EF2=pEff(M2);
+   return {sib:S.prob.filter(x=>!kid.has(x.id)&&!(PHIDE&&x.d)&&(PURG<0||[x.id,...pDesc(x.id,M2)].some(k=>EF2[k]===PURG))).map(x=>x.id),where:'among the top-level problems',swap:(a,c)=>{const L=S.prob,i=L.findIndex(x=>x.id===a),k=L.findIndex(x=>x.id===c);const t=L[i];L[i]=L[k];L[k]=t}}};
+  const I0=sibInfo();
+  if(I0&&I0.sib.length>1&&I0.sib.indexOf(id)>=0){
    const rm=document.createElement('div');rm.className='row';rm.style.marginTop='10px';
-   const mvb=(txt,dir)=>{const b=document.createElement('button');b.className='btn';b.style.margin='0';b.textContent=txt;const j=ix+dir;b.disabled=j<0||j>=sib.length;
-    b.onclick=()=>{pSnap();swap(id,sib[j]);save(true);renderProb();probEdit(id,parentId)};return b};
-   rm.append(mvb('◀ Move left',-1),mvb('Move right ▶',1));box.appendChild(rm);
-   const rn=document.createElement('div');rn.className='note';rn.style.margin='6px 0 0';rn.textContent='Position '+(ix+1)+' of '+sib.length+' '+where+'. Only changes the order in the chart.';box.appendChild(rn)}}
+   const rn=document.createElement('div');rn.className='note';rn.style.margin='6px 0 0';
+   const bs=[];
+   const upd=()=>{const I=sibInfo();if(!I)return;const ix=I.sib.indexOf(id);bs[0].disabled=ix<=0;bs[1].disabled=ix<0||ix>=I.sib.length-1;rn.textContent='Position '+(ix+1)+' of '+I.sib.length+' '+I.where+'. Only changes the order in the chart. Fold state is not changed.'};
+   const mvb=(txt,dir)=>{const b=document.createElement('button');b.className='btn';b.style.margin='0';b.textContent=txt;
+    b.onclick=()=>{const I=sibInfo();if(!I)return;const ix=I.sib.indexOf(id),j=ix+dir;if(ix<0||j<0||j>=I.sib.length)return;
+     pSnap();PMVT=Date.now();const keep=S.prob.map(x=>[x,x.o]);I.swap(id,I.sib[j]);keep.forEach(([x,v])=>{x.o=v});
+     save(true);renderProb();upd()};bs.push(b);return b};
+   rm.append(mvb('◀ Move left',-1),mvb('Move right ▶',1));box.appendChild(rm);box.appendChild(rn);upd()}}
  const r1=document.createElement('div');r1.className='row';
  const dn=document.createElement('button');dn.className='btn pdone';dn.style.margin='0';dn.onclick=()=>probDone(n);
  r1.appendChild(dn);box.appendChild(r1);
@@ -1528,7 +1532,7 @@ function probEdit(id,parentId){
   if(mv.length||parentId){const s=document.createElement('select');s.style.cssText='margin:10px 0 0;min-height:48px;width:100%';
    s.innerHTML='<option value="">Move under…</option>'+(parentId?'<option value="__top">Make top-level problem</option>':'')+mv.map(p=>`<option value="${esc(p.id)}">${esc(p.n||'Untitled')}</option>`).join('');
    s.onchange=()=>{if(!s.value)return;pSnap();if(parentId){const o=M[parentId];o.q=o.q.filter(x=>x!==id)}if(s.value!=='__top'){const t=M[s.value];t.q.push(id);t.o=false;if(t.d){const tt=t.dt||todayL();[id,...pDesc(id,M)].forEach(k=>{if(M[k]&&!M[k].d){M[k].d=true;M[k].dt=tt}})}}pApply()};box.appendChild(s)}}
- if(n.q.some(x=>M[x])){const f=document.createElement('button');f.className='btn';f.textContent=n.o?'Show requirements':'Fold requirements';f.onclick=()=>{n.o=!n.o;save(false);renderProb();probClose()};box.appendChild(f)}
+ if(n.q.some(x=>M[x])){const f=document.createElement('button');f.className='btn';f.textContent=n.o?'Show requirements':'Fold requirements';f.onclick=()=>{if(Date.now()-PMVT<1500)return;n.o=!n.o;save(false);renderProb();probClose()};box.appendChild(f)}
  if(pc>1&&parentId){const u=document.createElement('button');u.className='btn';u.textContent='Unlink from this problem';u.onclick=()=>{pSnap();const p=M[parentId];p.q=p.q.filter(x=>x!==id);save(true);probClose();renderProb()};box.appendChild(u)}
  const r3=document.createElement('div');r3.className='row';
  const x=document.createElement('button');x.className='btn danger';x.style.margin='0';x.textContent='Delete';x.onclick=()=>probDelete(n);
