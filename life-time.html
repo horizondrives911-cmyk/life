@@ -137,6 +137,7 @@ h1 .c,h1 svg{color:var(--acc)}
 .diff.d-g{--c:var(--g)}.diff.d-y{--c:var(--y)}.diff.d-r{--c:var(--r)}.diff.d-a{--c:var(--acc)}.diff.d-o{--c:#FF9A5C}
 .diff.hell{background:var(--c);color:#0B0D12}
 .tt{margin:8px 0 6px}
+button,.btn,.fchip,[data-acc],.pbx,.ntt,summary{touch-action:manipulation}
 [data-acc]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chev{color:var(--mut);font-size:12px;line-height:1;transition:transform .2s;display:inline-flex}
 .open .chev{transform:rotate(180deg)}
@@ -2147,16 +2148,33 @@ const SFXD={
  b3:(c,t,out)=>{sfxTone(c,out,230,t,'sine',.2,.17,105);sfxTone(c,out,340,t,'triangle',.06,.1,190)}
 };
 const SFXG={done:200,tab:90,ok:200,no:200,link:150,b1:45,b2:60,b3:120,op:110,cl:110};
-function sfxGo(k){try{if(k[0]!=='b')SFX_LAST=Date.now();if(!SFX_ON||!AC||AC.state!=='running'||document.visibilityState==='hidden')return false;const n=Date.now();if(SFX_L[k]&&n-SFX_L[k]<SFXG[k])return false;SFX_L[k]=n;const c=AC,out=c.createGain();out.gain.value=.9;out.connect(sfxMaster(c));SFXD[k](c,c.currentTime+.02,out);return true}catch(e){return false}}
-document.addEventListener('click',e=>{try{
- if(!SFX_ON||!SFX_B||Date.now()-SFX_LAST<150)return;
- const el=e.target&&e.target.closest&&e.target.closest('button,.btn,.fchip,[role=button]');
- if(!el||el.disabled||el.dataset.nosfx!==undefined)return;
+function sfxGo(k,early){try{if(k[0]!=='b'){SFX_LAST=Date.now();if(!early&&SFX_LAST-SFX_ER<700)return false}if(!SFX_ON||!AC||AC.state!=='running'||document.visibilityState==='hidden')return false;const n=Date.now();if(SFX_L[k]&&n-SFX_L[k]<SFXG[k])return false;SFX_L[k]=n;const c=AC,out=c.createGain();out.gain.value=.9;out.connect(sfxMaster(c));SFXD[k](c,c.currentTime+.02,out);return true}catch(e){return false}}
+let SFX_ER=0;
+function sfxKind(el,tg){
+ const m=q=>el.closest(q),id=el.id||'';
+ if(id==='dok')return 'ok';if(id==='dcancel')return 'no';
+ if(/^t\d+$/.test(id))return 'tab';
+ if(m('.pck'))return 'done';
+ {const c=m('.nck');if(c)return c.closest('.dn')?'b1':'done'}
+ if(m('.nfb')){const v=el.closest('.nfb').querySelector('.nfv');return v&&v.textContent.trim()==='▾'?'cl':'op'}
+ if(m('.nust'))return el.closest('.nust').textContent.trim()[0]==='▾'?'cl':'op';
+ if(m('.pbx,.nadd,.nfe,.ntt,#probHistBtn,.gear,[onclick^="probAdd"]'))return 'op';
+ {const q=m('button.q');if(q){const mm=/tgl\('([^']+)'\)/.exec(q.getAttribute('onclick')||''),h=mm&&$(mm[1]);return h&&!h.classList.contains('hide')?'cl':'op'}}
+ if(m('.drow')&&!m('button,.btn'))return m('.drow').classList.contains('open')?'cl':'op';
+ if(m('.modal')&&/^(close|done)$/i.test((el.textContent||'').trim()))return 'cl';
  const tx=(el.textContent||'').trim(),al=el.getAttribute('aria-label')||'';
- const heavy=el.matches('.danger')||/^(delete|reset|clear all|remove|erase)/i.test(tx)||/^(delete|remove)/i.test(al);
- sfxGo(heavy?'b3':(el.matches('.btn,.nadd,.nmore')?'b2':'b1'))}catch(_){}},false);
-document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.tagName==='DETAILS')sfxGo(d.open?'op':'cl')},true);
-(()=>{document.querySelectorAll('.ov').forEach(o=>{let was=!o.classList.contains('hide');new MutationObserver(()=>{const now=!o.classList.contains('hide');if(now!==was){was=now;sfxGo(now?'op':'cl')}}).observe(o,{attributes:true,attributeFilter:['class']})})})();
+ if(el.matches('.danger')||/^(delete|reset|clear all|remove|erase)/i.test(tx)||/^(delete|remove)/i.test(al))return 'b3';
+ return el.matches('.btn,.nadd,.nmore')?'b2':'b1'}
+document.addEventListener('click',e=>{try{
+ if(!SFX_ON||!SFX_B)return;const tg=e.target;if(!tg||!tg.closest)return;
+ if(tg.classList&&tg.classList.contains('ov')&&tg.id!=='snapOv'){SFX_ER=Date.now();sfxGo('cl',1);return}
+ let el=tg.closest('button,.btn,.fchip,[role=button],summary,.pbx,.drow,[data-acc]');
+ if(!el||el.disabled||el.dataset.nosfx!==undefined)return;
+ let k;
+ if(el.tagName==='SUMMARY'){const d=el.parentNode;k=d&&d.open?'cl':'op'}
+ else if(el.hasAttribute('data-acc')&&!el.matches('button,.btn')){const pn=$(el.dataset.acc);k=pn&&pn.classList.contains('hide')?'op':'cl'}
+ else k=sfxKind(el,tg);
+ SFX_ER=Date.now();sfxGo(k,1)}catch(_){}},true);
 function sfxTab(){try{sfxGo('tab')}catch(e){}}
 function toastAch(a){
  sfxUnlock();
