@@ -65,6 +65,7 @@ h1 .c,h1 svg{color:var(--acc)}
 .mcw{white-space:nowrap}
 .mc{display:inline-block;position:relative;width:.95em;height:.95em;vertical-align:-.14em;margin-right:.22em;line-height:0}
 .mc svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 .1em rgba(194,107,255,.7))}
+.zz,.zz *,.zz::before,.zz::after,.zz *::before,.zz *::after{animation-play-state:paused!important}
 .mc .sw{animation:mcsw 3.4s ease-in-out infinite}
 @keyframes mcsw{0%{transform:translateX(0)}42%,100%{transform:translateX(36px)}}
 .mc::before,.mc::after,.mc i{content:'';position:absolute;left:28%;top:22%;width:.16em;height:.16em;border-radius:50%;background:#EBCBFF;box-shadow:0 0 .22em #C26BFF;opacity:0;pointer-events:none;animation:mcup 2.6s ease-out infinite}
@@ -2030,11 +2031,14 @@ function fxArc(host,col,horiz){
   if(++f>7){clearInterval(iv);sv.remove();host._arc=0}};
  const iv=setInterval(fr,55);fr();
 }
+const VIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;t._vis=e.isIntersecting;t.classList.toggle('zz',!e.isIntersecting)}),{rootMargin:'60px'}):null;
+let FXN=0;
 function fxTick(){
  if(!FX_OK||document.hidden)return;
  const now=performance.now();
+ if(VIO&&(FXN++%5===0))document.querySelectorAll('.mc:not([data-io]),.face.t8:not([data-io]),.pips.lv3:not([data-io]),.ab.t2:not([data-io])').forEach(el=>{el.setAttribute('data-io','1');VIO.observe(el)});
  document.querySelectorAll('.face.t8,.pips.lv3,.ab.t2:not(.lk)').forEach(el=>{
-  if(!el.offsetWidth)return;
+  if(VIO?!el._vis:!el.offsetWidth)return;
   if(el._next===undefined)el._next=now+rnd(300,2500);
   if(el.classList.contains('ab')){
    if(now<el._next)return;fxArc(el,getComputedStyle(el).getPropertyValue('--c').trim()||'#C26BFF',false);if(Math.random()<.4)setTimeout(()=>fxArc(el,getComputedStyle(el).getPropertyValue('--c').trim(),false),140);el._next=now+rnd(2200,5500);return}
