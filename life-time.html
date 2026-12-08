@@ -347,13 +347,15 @@ input[readonly]{opacity:.7}
 #noteEd .clmeta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px;padding-left:0;font-size:12.5px;color:var(--mut)}
 #noteEd .clconf{font-weight:650}#noteEd .clconf.c0{color:var(--g)}#noteEd .clconf.c1{color:var(--y)}#noteEd .clconf.c2{color:var(--r)}
 #noteEd .clmeta .clwarn{margin:0}#noteEd .cls3{overflow-wrap:anywhere}
-#noteEd .nfr .srt{margin-left:auto}
-@media(max-width:380px){#noteEd .rmc span{display:none}#noteEd .rmc{padding:5px 12px}}
-#noteEd .rmc{display:inline-flex;align-items:center;gap:5px}#noteEd .rmc.on{color:var(--deb);border-color:var(--deb);background:rgba(169,139,255,.14)}
+#noteEd .nfr .srt{margin-left:0}
+#noteEd .fi{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;white-space:nowrap}#noteEd .fi svg{flex:none}
+#noteEd .fi{min-width:0}
+@media(max-width:380px){#noteEd .nfr{gap:3px}#noteEd .nfr .fi{padding:5px 7px;gap:3px}}
+#noteEd .rmc{display:inline-flex;align-items:center}#noteEd .rmc.on{color:var(--deb);border-color:var(--deb);background:rgba(169,139,255,.14)}
 #noteEd .npr.fl{animation:nfl 1.8s ease-out}@keyframes nfl{0%,35%{background:rgba(169,139,255,.28);box-shadow:0 0 0 2px var(--deb)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
 #noteEd .nsr{position:relative;margin-top:12px}#noteEd .nqs{width:100%;padding-right:44px}
 #noteEd .nsx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:none;border:0;color:var(--mut);font-size:16px;cursor:pointer}
-#noteEd .nfr{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}#noteEd .nfr .fchip.on,.nsb .fchip.on{color:var(--acc);border-color:var(--acc);background:rgba(113,230,242,.08)}
+#noteEd .nfr{display:flex;gap:4px;margin-top:10px;flex-wrap:nowrap}#noteEd .nfr .fchip.on,.nsb .fchip.on{color:var(--acc);border-color:var(--acc);background:rgba(113,230,242,.08)}
 #noteEd .ncr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;min-height:36px}#noteEd .ncn{color:var(--mut);font-size:13px;font-weight:550}
 #noteEd mark{background:rgba(245,177,76,.3);color:inherit;border-radius:4px;padding:0 1px}
 #noteEd .nmore{display:block;width:100%;margin-top:8px;min-height:44px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--acc);font:600 14px var(--body);cursor:pointer}
@@ -772,6 +774,11 @@ function modeCalc(){
 
 /* ---------- icons ---------- */
 const IC={
+ fAll:'<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>',
+ fOpen:'<circle cx="12" cy="12" r="8"/>',
+ fUsed:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+ fNew:'<path d="M7 5v14"/><path d="M3.5 15.5L7 19l3.5-3.5"/><path d="M13 6h7M13 11h5M13 16h3"/>',
+ fOld:'<path d="M7 19V5"/><path d="M3.5 8.5L7 5l3.5 3.5"/><path d="M13 18h7M13 13h5M13 8h3"/>',
  bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
  coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/>',
  scroll:'<path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 12h8M8 15h5"/>',
@@ -1806,9 +1813,13 @@ function nEdit(fid,id,pt){
  const sx=mk('button','nsx','✕');sx.setAttribute('aria-label','Clear search');sx.style.display='none';
  si.oninput=()=>{sq=si.value;lim=50;sx.style.display=sq?'':'none';rp()};sx.onclick=()=>{si.value='';sq='';lim=50;sx.style.display='none';rp();si.focus()};sr.append(si,sx);
  const fr=mk('div','nfr');const chips={};
- [['all','All'],['open','Open'],['used','Used']].forEach(([k,l])=>{const c=mk('button','fchip',l);c.onclick=()=>{flt=k;lim=50;rp()};chips[k]=c;fr.appendChild(c)});
- const rmc=mk('button','fchip rmc');rmc.innerHTML=svg('bell',15)+'<span>Reminder</span>';rmc.setAttribute('aria-label','Show only points with a reminder');rmc.onclick=()=>{rmf=!rmf;lim=50;rp()};fr.appendChild(rmc);
- const sortb=mk('button','fchip','Newest ▾');sortb.onclick=()=>{rev=!rev;lim=50;rp()};
+ const ic=(k,t)=>{const b=mk('button','fchip fi');b.innerHTML=svg(k,15)+'<span>'+t+'</span>';return b};
+ const allb=ic('fAll','All');allb.onclick=()=>{flt='all';lim=50;rp()};allb.setAttribute('aria-label','Show all points');
+ const oub=mk('button','fchip fi');oub.setAttribute('aria-label','Switch between open and used points');
+ oub.onclick=()=>{flt=flt==='open'?'used':'open';lim=50;rp()};
+ fr.append(allb,oub);
+ const rmc=mk('button','fchip fi rmc');rmc.innerHTML=svg('bell',15)+'<span>Reminder</span>';rmc.setAttribute('aria-label','Show only points with a reminder');rmc.onclick=()=>{rmf=!rmf;lim=50;rp()};fr.appendChild(rmc);
+ const sortb=mk('button','fchip fi srt');sortb.onclick=()=>{rev=!rev;lim=50;rp()};
  const selb=mk('button','fchip','Select');selb.onclick=()=>{sel=sel?null:new Set();scol=false;pe=null;rp()};
  const fr0=mk('div','nfr');selb.style.marginLeft='auto';fr0.appendChild(selb);fr.appendChild(sortb);sortb.classList.add('srt');
  const cr=mk('div','ncr');const cnt=mk('span','ncn');const ur=mk('span','uredo');
@@ -1886,7 +1897,7 @@ function nEdit(fid,id,pt){
   list.innerHTML='';
   let act=n.p.filter(y=>!y.d&&match(y)),us=n.p.filter(y=>y.d&&match(y));if(rev){act.reverse();us.reverse()}
   updCnt();
-  Object.keys(chips).forEach(k=>chips[k].classList.toggle('on',flt===k));rmc.classList.toggle('on',rmf);sortb.textContent=rev?'Oldest ▾':'Newest ▾';
+  allb.classList.toggle('on',flt==='all');oub.classList.toggle('on',flt!=='all');oub.innerHTML=svg(flt==='used'?'fUsed':'fOpen',15)+'<span>'+(flt==='used'?'Used':'Open')+'</span>';rmc.classList.toggle('on',rmf);sortb.innerHTML=svg(rev?'fOld':'fNew',15)+'<span>'+(rev?'Oldest':'Newest')+'</span>';
   ub.disabled=!hist.u.length;rb.disabled=!hist.r.length;updSel();
   cfr.innerHTML='';const used=NCOL.map((c,k)=>n.p.some(y=>y.k===k)),any=used.some(Boolean);if(cf!=null&&!used[cf])cf=null;cfr.style.display=any?'':'none';
   if(any){cfr.appendChild(mk('span','ncl','Color'));NCOL.forEach((c,k)=>{if(!used[k])return;const b=mk('button','ncd'+(cf===k?' on':''));b.style.setProperty('--c',c);b.setAttribute('aria-label','Filter color '+(k+1));b.onclick=()=>{cf=cf===k?null:k;lim=50;rp()};cfr.appendChild(b)})}
