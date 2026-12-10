@@ -335,6 +335,7 @@ input[readonly]{opacity:.7}
 .nfd.sl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:rgba(113,230,242,.06)}
 .nnr.sl,.nnr.sli{margin:0 -4px;padding:8px 6px;border-radius:10px;background:rgba(113,230,242,.1)}.nnr.sli{background:rgba(113,230,242,.05)}
 .clf.sl{border-color:var(--acc);background:rgba(113,230,242,.08)}
+.pfbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border:1px solid var(--acc);border-radius:12px;background:rgba(113,230,242,.07)}.pfbar>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}.pfbar>span svg{flex:none;color:var(--acc)}.pfbar>span b{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}.pfbar small{color:var(--mut);flex:none}.pfbar .fchip{flex:none}
 .lsx{width:50px;flex:none;background:none;border:0;border-left:1px solid var(--line);color:var(--mut);font-size:16px;cursor:pointer}
 #lsBar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:696px;margin:0 auto;border:1px solid var(--acc);border-radius:16px;padding:10px 12px;background:#1b222d;box-shadow:0 8px 28px rgba(0,0,0,.55);z-index:8;max-height:72vh;overflow:auto}
 #lsBar .lsp .lsl{color:var(--mut);font-size:12px;font-weight:600;margin:10px 0 0}#lsBar .lsp .ncol{margin-top:6px}#lsBar .lsp .icg{margin-top:6px}#lsBar .lsp .ncol button.mix{border-color:rgba(255,255,255,.5);border-style:dashed}#lsBar .lsp .icg button.mix{border-style:dashed;border-color:var(--acc)}#lsBar .lsp .icg button.on{background:rgba(113,230,242,.16);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}#lsBar .lsp .ncol button{height:28px}#lsBar .lsp .icg button{min-height:32px}#lsBar .lsp>.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
@@ -634,6 +635,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
     <div class="pnext" id="probNext"></div>
     <div class="fbar" id="probBar" style="margin:0 0 10px;flex-direction:row;flex-wrap:wrap"><button class="fchip" style="flex:none" id="probHide" onclick="probToggleHide()">Hide done</button><button class="fchip" style="flex:none" id="probHistBtn" onclick="probHist()">History</button><span class="uredo"><button class="fchip" id="pUndo" title="Undo" aria-label="Undo" onclick="probUndo()">↶</button><button class="fchip" id="pRedo" title="Redo" aria-label="Redo" onclick="probRedo()">↷</button></span><div class="frow" id="probUrg" style="flex-basis:100%"></div><div class="pzm"><button class="fchip zi" onclick="pzStep(1/1.2)" aria-label="Zoom out">−</button><button class="fchip" id="pzv" onclick="pzApply(1)" aria-label="Reset zoom">100%</button><button class="fchip zi" onclick="pzStep(1.2)" aria-label="Zoom in">+</button><button class="fchip" onclick="pzFit()">Fit</button></div></div>
     <div class="note hide" id="probNoMatch">No problems match this filter.</div>
+    <div class="pfbar hide" id="probFocus"></div>
     <div class="ptree"><div class="forest" id="list-prob"></div></div>
     <button class="add" onclick="probAdd(null)">+ Add problem</button>
     <div class="note" id="probEmpty">No problems yet. Write the goal, then keep adding what has to happen first.</div>
@@ -1373,7 +1375,10 @@ function renderAll(){
  $('cIDR').classList.toggle('on',!ro);$('cUSD').classList.toggle('on',ro);
 }
 /* ---------- problems (backward planning) ---------- */
-let PEL=[],PHIDE=false,PURG=-1,PMORE=false;
+let PEL=[],PHIDE=false,PURG=-1,PMORE=false,PFOC='';
+try{PFOC=localStorage.getItem('life-time-pfocus')||''}catch(e){}
+function pFocGo(id){PFOC=id||'';try{if(PFOC)localStorage.setItem('life-time-pfocus',PFOC);else localStorage.removeItem('life-time-pfocus')}catch(e){}
+ probClose();renderProb();if(PFOC)requestAnimationFrame(()=>requestAnimationFrame(pzFit))}
 const pMap=()=>{const M={};S.prob.forEach(n=>M[n.id]=n);return M};
 function pCounts(){const kid=new Set();S.prob.forEach(p=>p.q.forEach(id=>kid.add(id)));const R=S.prob.filter(n=>!kid.has(n.id));return {solved:R.filter(n=>n.d).length,open:R.filter(n=>!n.d).length}}
 const pCash=()=>S.assets.filter(a=>a.t==='g').reduce((s,a)=>s+a.v,0);
@@ -1572,8 +1577,13 @@ function renderProb(){
   }
   return li;
  };
+ if(PFOC&&!M[PFOC]){PFOC='';try{localStorage.removeItem('life-time-pfocus')}catch(e){}}
+ {const fb=$('probFocus');fb.innerHTML='';fb.classList.toggle('hide',!PFOC);
+  if(PFOC){const f=M[PFOC],k=pDesc(f.id,M).size;const sp=document.createElement('span');sp.innerHTML=svg('target',16)+' ';const tx=document.createElement('b');tx.textContent=f.n||'Untitled';sp.appendChild(tx);
+   const sm=document.createElement('small');sm.textContent='· '+k;sm.title=k+' step'+(k===1?'':'s')+' below';sp.appendChild(sm);
+   const x=document.createElement('button');x.className='fchip';x.textContent='Exit';x.setAttribute('aria-label','Exit focus mode');x.onclick=()=>pFocGo('');fb.append(sp,x)}}
  let shown=0;
- S.prob.filter(n=>!isKid.has(n.id)).forEach(n=>{
+ (PFOC?[M[PFOC]]:S.prob.filter(n=>!isKid.has(n.id))).forEach(n=>{
   if(PHIDE&&n.d)return;
   if(PURG>=0&&![n.id,...pDesc(n.id,M)].some(id=>EF[id]===PURG))return;
   shown++;
@@ -1704,6 +1714,7 @@ function probEdit(id,parentId){
   if(mv.length||parentId){const s=document.createElement('select');s.style.cssText='margin:10px 0 0;min-height:48px;width:100%';
    s.innerHTML='<option value="">Move under…</option>'+(parentId?'<option value="__top">Make top-level problem</option>':'')+mv.map(p=>`<option value="${esc(p.id)}">${esc(p.n||'Untitled')}</option>`).join('');
    s.onchange=()=>{if(!s.value)return;pSnap();if(parentId){const o=M[parentId];o.q=o.q.filter(x=>x!==id)}if(s.value!=='__top'){const t=M[s.value];t.q.push(id);t.o=false;if(t.d){const tt=t.dt||todayL();[id,...pDesc(id,M)].forEach(k=>{if(M[k]&&!M[k].d){M[k].d=true;M[k].dt=tt}})}}pApply()};box.appendChild(s)}}
+ if(PFOC===id||n.q.some(x=>M[x])){const fb=document.createElement('button');fb.className='btn';fb.innerHTML=svg('target',18)+' <span>'+(PFOC===id?'Exit focus':'Focus on this')+'</span>';fb.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px';fb.onclick=()=>pFocGo(PFOC===id?'':id);box.appendChild(fb)}
  if(n.q.some(x=>M[x])){const f=document.createElement('button');f.className='btn';f.textContent=n.o?'Show requirements':'Fold requirements';f.onclick=()=>{if(Date.now()-PMVT<1500)return;sfxGo(n.o?'op':'cl');n.o=!n.o;save(false);renderProb();probClose()};box.appendChild(f)}
  if(pc>1&&parentId){const u=document.createElement('button');u.className='btn';u.textContent='Unlink from this problem';u.onclick=()=>{pSnap();const p=M[parentId];p.q=p.q.filter(x=>x!==id);save(true);probClose();renderProb()};box.appendChild(u)}
  const r3=document.createElement('div');r3.className='row';
