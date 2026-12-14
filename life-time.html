@@ -1871,6 +1871,7 @@ function renderRem(){
  const rows=$('remRows');rows.innerHTML='';
  L.slice(0,3).forEach(it=>{
   const r=document.createElement('div');r.className='hmr';
+  {const cc=(it.p&&it.p.k!=null&&NCOL[it.p.k])||NCOL[it.f.c]||'';if(cc)r.style.borderLeftColor=cc}
   const t=document.createElement('b');t.textContent=it.t;const sm=document.createElement('small');sm.textContent=(it.k==='f'?'Folder · ':it.k==='n'?'Note · ':'')+it.o;t.appendChild(sm);r.appendChild(t);
   const ic=document.createElement('span');ic.className='pi2';const e=document.createElement('span');e.style.color='var(--deb)';e.innerHTML=svg(it.k==='f'?it.f.ic:it.k==='n'&&it.n.ic?it.n.ic:'bell',20);ic.appendChild(e);r.appendChild(ic);
   r.onclick=ev=>{ev.stopPropagation();remGo(it)};rows.appendChild(r)});
