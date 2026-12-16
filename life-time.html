@@ -755,6 +755,18 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <input type="file" id="imp" accept=".json,application/json" class="hide" onchange="importData(this)">
       <button class="btn danger" onclick="resetData()">Clear all data</button>
     </div>
+    <div class="sec"><h3>Money backups</h3>
+      <div class="note">Your income, expenses, assets, debts and wishlist are copied automatically when they change (the last 15 copies stay on this device). If numbers ever look wrong, restore an earlier copy here.</div>
+      <div id="bkList" style="margin-top:10px"></div>
+    </div>
+    <div class="sec"><h3>Report &amp; log</h3>
+      <div class="note">The app keeps a short log of your last steps (which buttons you tapped, which amounts changed, any errors). If something goes wrong, export the report and send the file to Claude. It has no note, problem, goal or item names, only numbers, counts and button taps.</div>
+      <div class="note" id="logCount" style="margin:8px 0"></div>
+      <input type="text" id="logNote" maxlength="600" placeholder="What went wrong? (optional)" style="margin-bottom:8px">
+      <button class="btn" onclick="logExport()">⬇ Export report (.json)</button>
+      <button class="btn" onclick="logCopy()">Copy report</button>
+      <button class="btn danger" onclick="logClear()">Clear log</button>
+    </div>
     <button class="btn" onclick="closeSettings()">Close</button>
     <div class="status" id="status"></div>
   </div>
@@ -997,15 +1009,115 @@ let COMMIT=dSnap();
 const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
+/* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
+const APPV='v154',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
+try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
+function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
+ while(str.length>LOGBYTES&&LOGL.length>20){LOGL.splice(0,Math.ceil(LOGL.length*.15));str=JSON.stringify(LOGL)}
+ try{localStorage.setItem(LOGK,str)}catch(e){LOGL=LOGL.slice(-40);try{localStorage.setItem(LOGK,JSON.stringify(LOGL))}catch(e2){}}}
+function logEv(k,d){try{LOGL.push({t:Date.now(),k,d:String(d==null?'':d).slice(0,200)});if(LOGL.length>LOGMAX)LOGL.splice(0,LOGL.length-LOGMAX);if(!LOGT)LOGT=setTimeout(logFlush,1500)}catch(e){}}
+const LOGPRIV=['ntt','nfb','pbx','clf','nnr','npr','hmr','lsm'];
+function logDesc(el){
+ const b=el.closest&&el.closest('button,summary,label,select,input,textarea,[onclick],.pbx,.ntt,.nfb,.clf,.nnr,.npr');
+ if(!b)return (el.tagName||'?').toLowerCase();
+ let d=b.tagName.toLowerCase();if(b.id)d+='#'+b.id;
+ const cl=[...b.classList].filter(c=>!/^(on|sel|hide|zz|sl|sli|mix|dn)$/.test(c)).slice(0,3);if(cl.length)d+='.'+cl.join('.');
+ const priv=cl.some(c=>LOGPRIV.includes(c))||(b.closest&&b.closest('#noteOv,#p8,#p9,#list-prob,#remCard,#probEd'))||/^(input|textarea)$/.test(b.tagName.toLowerCase());
+ if(!priv){const lb=(b.getAttribute('aria-label')||b.textContent||'').trim().replace(/\s+/g,' ');if(lb&&lb.length<=22)d+=' "'+lb+'"'}
+ return d}
+document.addEventListener('click',e=>{try{logEv('tap','t'+LOGTAB+' '+logDesc(e.target))}catch(_){}},true);
+document.addEventListener('input',e=>{try{const d=logDesc(e.target),n=Date.now();if(d===LOGLASTIN&&n-LOGLASTINT<4000)return;LOGLASTIN=d;LOGLASTINT=n;logEv('type','t'+LOGTAB+' '+d)}catch(_){}},true);
+window.addEventListener('error',e=>logEv('ERROR',(e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno+(e.error&&e.error.stack?' | '+String(e.error.stack).split('\n').slice(1,4).map(x=>x.trim()).join(' < '):'')));
+window.addEventListener('unhandledrejection',e=>logEv('ERROR','promise: '+String(e.reason&&(e.reason.stack||e.reason.message||e.reason)).slice(0,180)));
+document.addEventListener('visibilitychange',()=>{logEv('app',document.visibilityState);if(document.visibilityState==='hidden'){clearTimeout(LOGT);logFlush()}});
+window.addEventListener('pagehide',()=>{clearTimeout(LOGT);logFlush()});
+function logDiff(a,b){const out=[];
+ MKEYS.forEach(k=>{const x=a[k]||[],y=b[k]||[];const bits=[];
+  if(y.length>x.length)bits.push('+'+(y.length-x.length)+' item');if(y.length<x.length)bits.push('-'+(x.length-y.length)+' item');
+  for(let i=0;i<Math.min(x.length,y.length)&&bits.length<6;i++){if(JSON.stringify(x[i])===JSON.stringify(y[i]))continue;
+   bits.push(x[i].v!==y[i].v?'['+i+'] '+x[i].v+'→'+y[i].v:'['+i+'] edited')}
+  if(bits.length)out.push(k+': '+bits.join(', '))});
+ return out.join(' | ')}
+async function logReport(){
+ const sum=a=>(a||[]).reduce((t,x)=>t+(x.v||0),0),num=a=>(a||[]).map(x=>x.v);
+ let sw='';try{sw=(await caches.keys()).join(',')}catch(e){}
+ const loc=t=>new Date(t-new Date().getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T',' ');
+ let guard=null;try{guard=JSON.parse(localStorage.getItem('life-time-guardlog')||'null')}catch(e){}
+ const notePts=S.notes.reduce((t,f)=>t+f.q.reduce((u,n)=>u+n.p.length,0),0);
+ return {app:'life-time',version:APPV,swCache:sw,generated:loc(Date.now())+' (local)',tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+  userNote:(($('logNote')||{}).value||'').trim().slice(0,600),
+  device:{ua:navigator.userAgent,view:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,online:navigator.onLine,standalone:matchMedia('(display-mode: standalone)').matches,lang:navigator.language},
+  state:{cur:S.cur,rate:S.settings&&S.settings.rate,unsavedChanges:dIs(),storageKB:Math.round((localStorage.getItem(KEY)||'').length/1024),
+   counts:{income:S.income.length,expenses:S.expenses.length,assets:S.assets.length,debts:S.debts.length,wishlist:S.wishlist.length,skills:S.skills.length,problems:S.prob.length,noteFolders:S.notes.length,noteCount:S.notes.reduce((t,f)=>t+f.q.length,0),notePoints:notePts,clarityFolders:S.clar.length},
+   amounts:{income:num(S.income),expenses:num(S.expenses),assets:num(S.assets),debts:num(S.debts),wishlist:num(S.wishlist)},
+   totals:{assets:sum(S.assets),wishlist:sum(S.wishlist),debts:sum(S.debts)}},
+  guardLog:guard,
+  moneyBackups:BKL.map(e=>({at:e.t,assets:sum(e.L.assets),wishlist:sum(e.L.wishlist),wishlistAmounts:num(e.L.wishlist)})),
+  privacy:'No note, problem, goal or item names/text are included. Only numbers, counts and which buttons were tapped.',
+  logLimit:LOGMAX+' events (oldest are dropped automatically)',
+  log:LOGL.map(e=>loc(e.t)+'  '+e.k+'  '+e.d)}}
+async function logExport(){try{
+ logEv('report','export');logFlush();
+ const rep=await logReport(),st=new Date().toISOString().slice(0,16).replace(/[-:T]/g,'').replace(/^(\d{8})/,'$1-');
+ const blob=new Blob([JSON.stringify(rep,null,1)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='life-time-report-'+st+'.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);say('Report exported. Send the file to Claude.')}catch(e){say('Export failed.',true)}}
+async function logCopy(){try{
+ const txt=JSON.stringify(await logReport(),null,1);
+ try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+ say('Report copied.')}catch(e){say('Copy failed.',true)}}
+function logClear(){if(!confirm('Clear the activity log?'))return;LOGL=[];try{localStorage.removeItem(LOGK);localStorage.removeItem('life-time-guardlog')}catch(e){}logRender();say('Log cleared.')}
+function logRender(){const n=$('logCount');if(n)n.textContent=LOGL.length+' of '+LOGMAX+' events kept. When it is full, the oldest are deleted automatically.'}
+logEv('boot',APPV+' '+innerWidth+'x'+innerHeight);
+
+/* ---------- money safety: rolling backups + bulk-change guard ---------- */
+const BK='life-time-bak',MKEYS=['income','expenses','assets','debts','wishlist'];
+let BKL=[],BKT=0;try{BKL=JSON.parse(localStorage.getItem(BK)||'[]');if(!Array.isArray(BKL))BKL=[]}catch(e){BKL=[]}
+if(BKL.length)BKT=new Date(BKL[BKL.length-1].t).getTime()||0;
+const bkMoney=()=>{const src=dIs()?dCom():S,o={};MKEYS.forEach(k=>o[k]=JSON.parse(JSON.stringify(src[k]||[])));return o};
+const bkSig=o=>JSON.stringify(MKEYS.map(k=>o[k]));
+let PREVM=bkMoney(),PREVS=bkSig(PREVM),PREVT=Date.now();
+function bkPush(L,t){if(MKEYS.every(k=>!(L[k]||[]).length))return;BKL.push({t:new Date(t||Date.now()).toISOString(),L});BKL=BKL.slice(-15);BKT=Date.now();try{localStorage.setItem(BK,JSON.stringify(BKL))}catch(e){BKL=BKL.slice(-3);try{localStorage.setItem(BK,JSON.stringify(BKL))}catch(e2){}}}
+function bkGuard(o){
+ for(const k of MKEYS){const a=PREVM[k],b=o[k];if(!a||!b||a.length<3||b.length<a.length)continue;
+  let r0=null,ok=true;for(let i=0;i<a.length;i++){const x=a[i].v,y=b[i].v;if(!(x>0&&y>0)){ok=false;break}const r=y/x;if(r0==null)r0=r;else if(Math.abs(r/r0-1)>.002){ok=false;break}}
+  if(ok&&Math.abs(r0-1)>.01)return {k,r:r0}}
+ return null}
+function bkTick(){
+ const o=bkMoney(),sg=bkSig(o);if(sg===PREVS)return;
+ const g=bkGuard(o);logEv('money',logDiff(PREVM,o)+(g?' | GUARD x'+g.r.toPrecision(4):''));
+ if(!BKL.length||Date.now()-BKT>12e4||g)bkPush(PREVM,PREVT);
+ if(g){const prev=PREVM;
+  try{localStorage.setItem('life-time-guardlog',JSON.stringify({t:new Date().toISOString(),list:g.k,ratio:g.r,stack:String(new Error().stack).slice(0,1800),before:prev[g.k].map(x=>x.v),after:o[g.k].map(x=>x.v)}))}catch(e){}
+  setTimeout(()=>{if(confirm('All '+g.k+' amounts just changed by the same factor (x'+g.r.toPrecision(4)+'). If you did not do this on purpose, restore the previous amounts?')){
+   S[g.k]=JSON.parse(JSON.stringify(prev[g.k]));PREVM=bkMoney();PREVS=bkSig(PREVM);save(false);renderList(g.k);calc()}},60)}
+ PREVM=o;PREVS=sg;PREVT=Date.now()}
+function bkRestore(i){const e=BKL[i];if(!e)return;logEv('restore','backup '+i);
+ if(!confirm('Restore the copy from '+new Date(e.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'? Your current income, expenses, assets, debts and wishlist are replaced (a copy of the current ones is kept first).'))return;
+ bkPush(bkMoney());
+ const c=clean(Object.assign({},e.L,{app:'life-time',settings:S.settings}));
+ MKEYS.forEach(k=>{S[k]=c[k]});dReset();PREVM=bkMoney();PREVS=bkSig(PREVM);PREVT=Date.now();
+ save(false);renderAll();calc();bkRender();say('Restored.')}
+function bkRender(){const box=$('bkList');if(!box)return;box.innerHTML='';
+ if(!BKL.length){const n=document.createElement('div');n.className='note';n.textContent='No copies yet. One is made automatically the first time your numbers change.';box.appendChild(n);return}
+ BKL.map((e,i)=>[e,i]).reverse().forEach(([e,i])=>{
+  const L=e.L,sum=a=>(a||[]).reduce((t,x)=>t+(x.v||0),0),r=document.createElement('div');r.className='row';r.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 8px';
+  const tx=document.createElement('div');tx.style.cssText='flex:1;min-width:0';
+  tx.innerHTML='<b></b><div class="note" style="margin:2px 0 0"></div>';
+  tx.firstChild.textContent=new Date(e.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  tx.lastChild.textContent='Assets '+fmt(sum(L.assets))+' · Wishlist '+fmt(sum(L.wishlist))+' ('+(L.wishlist||[]).length+')';
+  const b=document.createElement('button');b.className='btn';b.style.cssText='margin:0;flex:none;min-height:42px';b.textContent='Restore';b.onclick=()=>bkRestore(i);
+  r.append(tx,b);box.appendChild(r)})}
 const save=touch=>{
  const dr=dIs();if(touch&&!dr)S.updated=new Date().toISOString();
  try{if(dr)localStorage.setItem(KEY,JSON.stringify(dCom()));else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- try{renderSkillsCard()}catch(e){}try{dBar()}catch(e){}};
+ try{renderSkillsCard()}catch(e){}try{dBar()}catch(e){}try{bkTick()}catch(e){}};
 function dCount(){const b=JSON.parse(COMMIT);let n=0;DK.forEach((k,i)=>{const a=S[k],o=b[i],m=Math.max(a.length,o.length);for(let j=0;j<m;j++)if(JSON.stringify(a[j])!==JSON.stringify(o[j]))n++});return n}
 function dBar(){const bar=$('dbar');if(!bar)return;const on=dIs();bar.classList.toggle('hide',!on);document.body.classList.toggle('hasdb',on);
  if(on){const n=dCount()||1;$('dtxt').textContent=n+' change'+(n>1?'s':'')+' not saved yet. Numbers shown are a simulation.'}}
-function dConfirm(){sfxGo('ok');COMMIT=dSnap();S.updated=new Date().toISOString();save(false);calc();dBar()}
-function dCancel(){sfxGo('no');const b=JSON.parse(COMMIT);DK.forEach((k,i)=>S[k]=b[i]);save(false);DK.forEach(renderList);calc();dBar()}
+function dConfirm(){logEv('confirm','save changes');sfxGo('ok');COMMIT=dSnap();S.updated=new Date().toISOString();save(false);calc();dBar()}
+function dCancel(){logEv('cancel','discard changes');sfxGo('no');const b=JSON.parse(COMMIT);DK.forEach((k,i)=>S[k]=b[i]);PREVM=bkMoney();PREVS=bkSig(PREVM);save(false);DK.forEach(renderList);calc();dBar()}
 function renderSkillsCard(){
  const box=$('skillsRows'),more=$('skillsMore'),card=$('skillsCard');if(!box)return;
  const L=S.skills.slice().sort((a,b)=>b.l-a.l);
@@ -2357,7 +2469,7 @@ function updateTiers(){
 /* ---------- tabs ---------- */
 const TABS=[['Income','coin'],['Expenses','scroll'],['Assets','chest'],['Debts','skull'],['Skills','book'],['Wishlist','bag'],['Goals','target'],['Problems','compass'],['Clarity','shield'],['Notes','brain']];
 $('tabs').innerHTML=TABS.map(([l,ic],i)=>`<button id="t${i}" onclick="tab(${i})">${svg(ic,18)}${l}</button>`).join('');
-function tab(n){lsOff();sfxTab();if(n===8)renderClar();if(n===9)renderNotes();TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
+function tab(n){LOGTAB=n;logEv('tab',n);lsOff();sfxTab();if(n===8)renderClar();if(n===9)renderNotes();TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
 function goGoals(){tab(6);$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ---------- indicator cards ---------- */
@@ -2864,12 +2976,12 @@ setInterval(()=>{try{updateDoom()}catch(e){}},3600000);
 const numRate=s=>{const v=parseFloat(String(s).trim().replace(/\./g,'').replace(',','.'));return isFinite(v)?v:0};
 FIELDS.forEach(([id,get,set])=>{$(id).oninput=()=>{set(id==='sRate'?numRate($(id).value):numF($(id).value));save(false);calc();if(id==='sRate')renderAll()}});
 function applyTheme(){const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',THEME_COLOR)}
-function openSettings(){syncSettings();$('status').textContent='';$('ov').classList.remove('hide')}
+function openSettings(){syncSettings();try{bkRender();logRender()}catch(e){}$('status').textContent='';$('ov').classList.remove('hide')}
 function closeSettings(){$('ov').classList.add('hide')}
 const say=(t,bad)=>{const s=$('status');s.textContent=t;s.style.color=bad?'var(--r)':'var(--g)'};
 
 function exportData(){
- try{
+ logEv('data','export');try{
   const data=Object.assign(clean(dCom()),{exportedAt:new Date().toISOString()});
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -2897,7 +3009,7 @@ function importData(inp){
  };
  rd.readAsText(f);
 }
-function resetData(){
+function resetData(){logEv('data','reset requested');
  if(!confirm('Clear all data? Export a backup first if you need it.'))return;
  const n=DEFAULT();n.settings=S.settings;n.cur=S.cur;S=n;dReset();save(false);renderAll();calc();say('All data cleared.');
 }
