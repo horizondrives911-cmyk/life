@@ -336,6 +336,22 @@ input[readonly]{opacity:.7}
 .nnr.sl,.nnr.sli{margin:0 -4px;padding:8px 6px;border-radius:10px;background:rgba(113,230,242,.1)}.nnr.sli{background:rgba(113,230,242,.05)}
 .clf.sl{border-color:var(--acc);background:rgba(113,230,242,.08)}
 .pfbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border:1px solid var(--acc);border-radius:12px;background:rgba(113,230,242,.07)}.pfbar>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}.pfbar>span svg{flex:none;color:var(--acc)}.pfbar>span b{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}.pfbar small{color:var(--mut);flex:none}.pfbar .fchip{flex:none}
+#p7.pm-list .pgb{display:none!important}#p7.pm-branch .pgl{display:none!important}
+.pmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:14px}
+.pmode button{border:0;background:none;color:var(--mut);font:650 14px var(--body);min-height:40px;border-radius:10px;cursor:pointer}
+.pmode button.on{background:var(--acc);color:var(--ink)}
+.plhd{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}.plhd b{font-size:20px}.plhd small{color:var(--mut)}
+.pltabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.pltab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;min-height:60px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--mut);font:550 12px var(--body);cursor:pointer}
+.pltab b{font:700 20px var(--body);color:var(--uc)}.pltab.on{border-color:var(--uc);color:var(--uc);background:rgba(255,255,255,.04)}
+.plctl{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.plr{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--uc,var(--line));border-radius:12px;padding:12px;margin:0 0 8px;background:rgba(255,255,255,.02);color:var(--txt);cursor:pointer;font:inherit;-webkit-user-select:none;user-select:none}
+.plr.fc{border-color:var(--acc);border-left-color:var(--uc,var(--acc));box-shadow:0 0 0 1px var(--acc) inset}
+.plr .plt{display:flex;align-items:center;gap:8px}.plr .plt svg{flex:none}.plr .plt b{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.plr .plp{flex:none;font:650 11px var(--body);padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.plr .plp.fcp{color:var(--acc);border-color:var(--acc)}
+.plr.dn .plt b{text-decoration:line-through;opacity:.6}
+.plr .plb{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin:10px 0 8px;overflow:hidden}.plr .plb i{display:block;height:100%;background:var(--uc,var(--acc));border-radius:99px}
+.plr .plm{color:var(--mut);font-size:12.5px}
 .lsx{width:50px;flex:none;background:none;border:0;border-left:1px solid var(--line);color:var(--mut);font-size:16px;cursor:pointer}
 #lsBar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:696px;margin:0 auto;border:1px solid var(--acc);border-radius:16px;padding:10px 12px;background:#1b222d;box-shadow:0 8px 28px rgba(0,0,0,.55);z-index:8;max-height:72vh;overflow:auto}
 #lsBar .lsp .lsl{color:var(--mut);font-size:12px;font-weight:600;margin:10px 0 0}#lsBar .lsp .ncol{margin-top:6px}#lsBar .lsp .icg{margin-top:6px}#lsBar .lsp .ncol button.mix{border-color:rgba(255,255,255,.5);border-style:dashed}#lsBar .lsp .icg button.mix{border-style:dashed;border-color:var(--acc)}#lsBar .lsp .icg button.on{background:rgba(113,230,242,.16);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}#lsBar .lsp .ncol button{height:28px}#lsBar .lsp .icg button{min-height:32px}#lsBar .lsp>.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
@@ -630,16 +646,25 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
     <div class="note" style="margin-top:8px">Each folder has three columns. <b>Facts</b> are things you can prove. <b>Assumptions</b> are things you believe but have not checked. <b>Unknowns</b> are things you do not know yet. Move an assumption to Facts only when you have proof, and write down how you could find out each unknown. A fact with no source is probably an assumption.</div>
   </div>
 
-  <div id="p7" class="card hide">
+  <div id="p7" class="card hide pm-list">
     <h2>Problems</h2>
-    <div class="pnext" id="probNext"></div>
-    <div class="fbar" id="probBar" style="margin:0 0 10px;flex-direction:row;flex-wrap:wrap"><button class="fchip" style="flex:none" id="probHide" onclick="probToggleHide()">Hide done</button><button class="fchip" style="flex:none" id="probHistBtn" onclick="probHist()">History</button><span class="uredo"><button class="fchip" id="pUndo" title="Undo" aria-label="Undo" onclick="probUndo()">↶</button><button class="fchip" id="pRedo" title="Redo" aria-label="Redo" onclick="probRedo()">↷</button></span><div class="frow" id="probUrg" style="flex-basis:100%"></div><div class="pzm"><button class="fchip zi" onclick="pzStep(1/1.2)" aria-label="Zoom out">−</button><button class="fchip" id="pzv" onclick="pzApply(1)" aria-label="Reset zoom">100%</button><button class="fchip zi" onclick="pzStep(1.2)" aria-label="Zoom in">+</button><button class="fchip" onclick="pzFit()">Fit</button></div></div>
-    <div class="note hide" id="probNoMatch">No problems match this filter.</div>
-    <div class="pfbar hide" id="probFocus"></div>
-    <div class="ptree"><div class="forest" id="list-prob"></div></div>
-    <button class="add" onclick="probAdd(null)">+ Add problem</button>
+    <div class="pmode" id="pmode"><button id="pmL" class="on" onclick="pMode('list')">List</button><button id="pmB" onclick="pMode('branch')">Branch</button></div>
+    <div class="pgl" id="probList">
+      <div class="plhd"><b id="plTotal">0 problems</b><small id="plSub"></small></div>
+      <div class="pltabs" id="plTabs"></div>
+      <input id="plSearch" type="text" placeholder="Search problems…" autocomplete="off" style="margin:0 0 8px">
+      <div class="plctl"><button class="fchip" id="plSort" onclick="plSortNext()">Sort: Default</button><button class="fchip" id="plHideB" onclick="plToggleDone()">Show done</button></div>
+      <div id="plRows"></div>
+      <button class="add" onclick="probAdd(null)">+ Add problem</button>
+    </div>
+    <div class="pnext pgb" id="probNext"></div>
+    <div class="fbar pgb" id="probBar" style="margin:0 0 10px;flex-direction:row;flex-wrap:wrap"><button class="fchip" style="flex:none" id="probHide" onclick="probToggleHide()">Hide done</button><button class="fchip" style="flex:none" id="probHistBtn" onclick="probHist()">History</button><span class="uredo"><button class="fchip" id="pUndo" title="Undo" aria-label="Undo" onclick="probUndo()">↶</button><button class="fchip" id="pRedo" title="Redo" aria-label="Redo" onclick="probRedo()">↷</button></span><div class="frow" id="probUrg" style="flex-basis:100%"></div><div class="pzm"><button class="fchip zi" onclick="pzStep(1/1.2)" aria-label="Zoom out">−</button><button class="fchip" id="pzv" onclick="pzApply(1)" aria-label="Reset zoom">100%</button><button class="fchip zi" onclick="pzStep(1.2)" aria-label="Zoom in">+</button><button class="fchip" onclick="pzFit()">Fit</button></div></div>
+    <div class="note hide pgb" id="probNoMatch">No problems match this filter.</div>
+    <div class="pfbar hide pgb" id="probFocus"></div>
+    <div class="ptree pgb"><div class="forest" id="list-prob"></div></div>
+    <button class="add pgb" onclick="probAdd(null)">+ Add problem</button>
     <div class="note" id="probEmpty">No problems yet. Write the goal, then keep adding what has to happen first.</div>
-    <div class="note" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Pinch with two fingers, or use − + and Fit, to zoom the chart out. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate, but a linked box stays locked until every copy's requirements are done. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
+    <div class="note pgb" style="margin-top:8px">Tap a box to edit it. Arrows point up to what each step unlocks, so work from the bottom up. Swipe sideways if the chart is wide. Pinch with two fingers, or use − + and Fit, to zoom the chart out. Work backwards: a goal needs something first, and that needs something first, until you reach a step you can do today. Ready steps show at the top. A step with a cost is checked against your Guard assets (cash): if they do not cover it, it waits for money. When you spend the money, update your Assets yourself. Link existing adds a linked copy of another box; its requirements stay separate, but a linked box stays locked until every copy's requirements are done. When you complete a linked box, you choose whether to complete just this one or all linked boxes.</div>
   </div>
 
   <div class="foot" id="foot"></div>
@@ -1010,20 +1035,20 @@ const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
 /* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
-const APPV='v154',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+const APPV='v155',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
 let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
 try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
 function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
  while(str.length>LOGBYTES&&LOGL.length>20){LOGL.splice(0,Math.ceil(LOGL.length*.15));str=JSON.stringify(LOGL)}
  try{localStorage.setItem(LOGK,str)}catch(e){LOGL=LOGL.slice(-40);try{localStorage.setItem(LOGK,JSON.stringify(LOGL))}catch(e2){}}}
 function logEv(k,d){try{LOGL.push({t:Date.now(),k,d:String(d==null?'':d).slice(0,200)});if(LOGL.length>LOGMAX)LOGL.splice(0,LOGL.length-LOGMAX);if(!LOGT)LOGT=setTimeout(logFlush,1500)}catch(e){}}
-const LOGPRIV=['ntt','nfb','pbx','clf','nnr','npr','hmr','lsm'];
+const LOGPRIV=['ntt','nfb','pbx','clf','nnr','npr','hmr','lsm','plr'];
 function logDesc(el){
  const b=el.closest&&el.closest('button,summary,label,select,input,textarea,[onclick],.pbx,.ntt,.nfb,.clf,.nnr,.npr');
  if(!b)return (el.tagName||'?').toLowerCase();
  let d=b.tagName.toLowerCase();if(b.id)d+='#'+b.id;
  const cl=[...b.classList].filter(c=>!/^(on|sel|hide|zz|sl|sli|mix|dn)$/.test(c)).slice(0,3);if(cl.length)d+='.'+cl.join('.');
- const priv=cl.some(c=>LOGPRIV.includes(c))||(b.closest&&b.closest('#noteOv,#p8,#p9,#list-prob,#remCard,#probEd'))||/^(input|textarea)$/.test(b.tagName.toLowerCase());
+ const priv=cl.some(c=>LOGPRIV.includes(c))||(b.closest&&b.closest('#noteOv,#p8,#p9,#list-prob,#probList,#remCard,#probEd'))||/^(input|textarea)$/.test(b.tagName.toLowerCase());
  if(!priv){const lb=(b.getAttribute('aria-label')||b.textContent||'').trim().replace(/\s+/g,' ');if(lb&&lb.length<=22)d+=' "'+lb+'"'}
  return d}
 document.addEventListener('click',e=>{try{logEv('tap','t'+LOGTAB+' '+logDesc(e.target))}catch(_){}},true);
@@ -1139,7 +1164,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const MC_PATH='M10.73 5.93A6.2 6.2 0 1 0 18.07 13.27A5.2 5.2 0 0 1 10.73 5.93Z';
 const MCSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="url(#mcg)" stroke="#C26BFF" stroke-width="1.4"/><circle cx="12" cy="12" r="8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".8"/><path d="'+MC_PATH+'" fill="#F4E3FF"/><g clip-path="url(#mcc)"><g transform="rotate(25 12 12)"><rect class="sw" x="-9" y="-4" width="5" height="32" fill="url(#mcs)"/></g></g></svg>';
 const mcHTML=big=>'<span class="mc'+(big?' big':'')+'">'+MCSVG+(big?'<i></i><i></i><i></i>':'')+'</span>';
-const MO_RE=/(-?\d[\d.,]*) (months?|mo)\b/g,MO_SKIP='script,style,textarea,select,option,input,canvas,.mcw,#m-df,#m-ai,[contenteditable],#noteOv,#p8,#p9,#remCard,#lsBar,#lsSay';
+const MO_RE=/(-?\d[\d.,]*) (months?|mo)\b/g,MO_SKIP='script,style,textarea,select,option,input,canvas,.mcw,#m-df,#m-ai,[contenteditable],#noteOv,#p8,#p9,#remCard,#lsBar,#lsSay,#probList,#list-prob';
 function moonify(root,big){
  if(!root)return;const nodes=[];
  if(root.nodeType===3)nodes.push(root);
@@ -1487,10 +1512,17 @@ function renderAll(){
  $('cIDR').classList.toggle('on',!ro);$('cUSD').classList.toggle('on',ro);
 }
 /* ---------- problems (backward planning) ---------- */
-let PEL=[],PHIDE=false,PURG=-1,PMORE=false,PFOC='';
+let PEL=[],PHIDE=false,PURG=-1,PMORE=false,PFOC='',PMODE='list',PFROM='',PLTAB=3,PLQ='',PLSORT=0,PLHIDE=true;
+try{const t=+localStorage.getItem('life-time-pltab');if(t>=1&&t<=3)PLTAB=t}catch(e){}
 try{PFOC=localStorage.getItem('life-time-pfocus')||''}catch(e){}
-function pFocGo(id){PFOC=id||'';try{if(PFOC)localStorage.setItem('life-time-pfocus',PFOC);else localStorage.removeItem('life-time-pfocus')}catch(e){}
- probClose();renderProb();if(PFOC)requestAnimationFrame(()=>requestAnimationFrame(pzFit))}
+function pModeApply(){const p=document.getElementById('p7');if(!p)return;p.classList.toggle('pm-list',PMODE==='list');p.classList.toggle('pm-branch',PMODE==='branch');
+ const a=document.getElementById('pmL'),b=document.getElementById('pmB');if(a)a.classList.toggle('on',PMODE==='list');if(b)b.classList.toggle('on',PMODE==='branch')}
+function pMode(m){logEv('pmode',m);PMODE=m;PFROM='';pModeApply();renderProb();
+ if(m==='branch')requestAnimationFrame(()=>{if(PFOC)pzFit();else{const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}})}
+function pFocGo(id,fromList){
+ if(id){PMODE='branch';PFROM=fromList?'list':''}else if(PFROM==='list'){PMODE='list';PFROM=''}
+ PFOC=id||'';try{if(PFOC)localStorage.setItem('life-time-pfocus',PFOC);else localStorage.removeItem('life-time-pfocus')}catch(e){}
+ logEv('focus',id?'on':'off');pModeApply();probClose();renderProb();if(PFOC)requestAnimationFrame(()=>requestAnimationFrame(pzFit))}
 const pMap=()=>{const M={};S.prob.forEach(n=>M[n.id]=n);return M};
 function pCounts(){const kid=new Set();S.prob.forEach(p=>p.q.forEach(id=>kid.add(id)));const R=S.prob.filter(n=>!kid.has(n.id));return {solved:R.filter(n=>n.d).length,open:R.filter(n=>!n.d).length}}
 const pCash=()=>S.assets.filter(a=>a.t==='g').reduce((s,a)=>s+a.v,0);
@@ -1535,6 +1567,53 @@ function pSnap(){const j=JSON.stringify(S.prob);if(PUN[PUN.length-1]===j)return;
 function pTouch(){if(PED&&!PED.sn){PED.sn=1;pSnap()}}
 function pApply(){save(true);probClose();probHistClose();renderProb();pUR()}
 function probUndo(){const cur=JSON.stringify(S.prob);while(PUN.length&&PUN[PUN.length-1]===cur)PUN.pop();if(!PUN.length)return;PRE.push(cur);S.prob=JSON.parse(PUN.pop());pApply()}
+const PLSN=['Default','Progress','Most ready','Cost','A–Z'];
+function plSortNext(){PLSORT=(PLSORT+1)%PLSN.length;renderPList()}
+function plToggleDone(){PLHIDE=!PLHIDE;renderPList()}
+function plTab(k){PLTAB=k;try{localStorage.setItem('life-time-pltab',String(k))}catch(e){}renderPList()}
+function renderPList(){
+ const box=document.getElementById('plRows');if(!box)return;
+ const M=pMap(),cash=pCash(),EF=pEff(M),isKid=new Set();S.prob.forEach(p=>p.q.forEach(id=>isKid.add(id)));
+ const roots=S.prob.filter(n=>!isKid.has(n.id)),q=PLQ.trim().toLowerCase(),nm=n=>n.n||'Untitled';
+ const tabOf=n=>(EF[n.id]||0)>=3?3:(EF[n.id]||0)===2?2:1;
+ const info=n=>{const ds=[...pDesc(n.id,M)].filter(id=>M[id]).map(id=>M[id]);
+  const all=[n].concat(ds),total=ds.length,dn=ds.filter(x=>x.d).length;
+  const st=x=>pStat(x,M,cash),ready=all.filter(x=>st(x)==='ready').length,money=all.filter(x=>st(x)==='money').length;
+  const cost=all.reduce((t,x)=>t+(x.d?0:(x.v||0)),0);
+  return {total,dn,ready,money,cost,pct:total?dn/total:(n.d?1:0),ds}};
+ const match=(n,inf)=>!q||nm(n).toLowerCase().includes(q)||inf.ds.some(x=>nm(x).toLowerCase().includes(q));
+ const doneN=roots.filter(n=>n.d).length;
+ let pool=roots.map(n=>({n,i:info(n)})).filter(o=>match(o.n,o.i)&&(!PLHIDE||!o.n.d));
+ const cnt={3:0,2:0,1:0};pool.forEach(o=>cnt[tabOf(o.n)]++);
+ document.getElementById('plTotal').textContent=pool.length+' problem'+(pool.length===1?'':'s');
+ document.getElementById('plSub').textContent=q?'matching "'+PLQ.trim().slice(0,20)+'"':(roots.length-doneN)+' open'+(doneN?' · '+doneN+' done':'');
+ document.getElementById('plSort').textContent='Sort: '+PLSN[PLSORT];
+ {const b=document.getElementById('plHideB');b.textContent=(PLHIDE?'Show done':'Hide done')+(doneN?' ('+doneN+')':'');b.classList.toggle('on',!PLHIDE);b.style.display=doneN?'':'none'}
+ {const tb=document.getElementById('plTabs');tb.innerHTML='';
+  [[3,'Urgent'],[2,'Soon'],[1,'Someday']].forEach(([k,t])=>{const b=document.createElement('button');b.className='pltab'+(PLTAB===k?' on':'');b.style.setProperty('--uc',UCOL[k]);
+   const c=document.createElement('b');c.textContent=cnt[k];const l=document.createElement('span');l.textContent=t;b.append(c,l);b.onclick=()=>plTab(k);tb.appendChild(b)})}
+ let rows=pool.filter(o=>tabOf(o.n)===PLTAB);
+ const cmp={0:null,1:(a,b)=>b.i.pct-a.i.pct||nm(a.n).localeCompare(nm(b.n)),2:(a,b)=>b.i.ready-a.i.ready||nm(a.n).localeCompare(nm(b.n)),3:(a,b)=>b.i.cost-a.i.cost,4:(a,b)=>nm(a.n).localeCompare(nm(b.n))}[PLSORT];
+ if(cmp)rows=rows.slice().sort(cmp);
+ box.innerHTML='';
+ if(!S.prob.length){return}
+ rows.forEach(({n,i})=>{
+  const b=document.createElement('button');b.className='plr'+(n.d?' dn':'')+(PFOC===n.id?' fc':'');b.style.setProperty('--uc',UCOL[tabOf(n)]);
+  const t=document.createElement('div');t.className='plt';
+  if(n.ic){const ie=document.createElement('span');ie.style.color=UCOL[tabOf(n)];ie.innerHTML=svg(n.ic,20);t.appendChild(ie)}
+  const bn=document.createElement('b');bn.textContent=(n.d?'✓ ':'')+nm(n);t.appendChild(bn);
+  if(PFOC===n.id){const f=document.createElement('span');f.className='plp fcp';f.textContent='Focus';t.appendChild(f)}
+  b.appendChild(t);
+  const bar=document.createElement('div');bar.className='plb';const fill=document.createElement('i');fill.style.width=Math.round(i.pct*100)+'%';bar.appendChild(fill);b.appendChild(bar);
+  const bits=[];bits.push(i.total?i.dn+' of '+i.total+' steps done':(n.d?'Done':'No steps yet'));
+  if(!n.d){if(i.ready)bits.push(i.ready+' ready');if(i.money)bits.push(i.money+' need money');if(i.cost>0)bits.push(cmpMoney(i.cost))}
+  const m=document.createElement('div');m.className='plm';m.textContent=bits.join(' · ');b.appendChild(m);
+  b.onclick=()=>pFocGo(n.id,true);box.appendChild(b)});
+ if(S.prob.length&&!rows.length){const e=document.createElement('div');e.className='note';
+  const o=[[3,'Urgent'],[2,'Soon'],[1,'Someday']].filter(([k])=>k!==PLTAB&&cnt[k]).map(([k,t])=>cnt[k]+' in '+t);
+  e.textContent=(q?'Nothing matches here.':'No problems in this tab.')+(o.length?' ('+o.join(', ')+')':'');box.appendChild(e)}
+}
+document.getElementById('plSearch').addEventListener('input',e=>{PLQ=e.target.value;renderPList()});
 function probRedo(){if(!PRE.length)return;PUN.push(JSON.stringify(S.prob));S.prob=JSON.parse(PRE.pop());pApply()}
 function pRemove(ids){S.prob=S.prob.filter(p=>!ids.includes(p.id));S.prob.forEach(p=>{p.q=p.q.filter(id=>!ids.includes(id))})}
 function probDelete(n){
@@ -1706,6 +1785,7 @@ function renderProb(){
  renderProbNext(M,cash);
  if(pt)pt.scrollLeft=sl;
  pUR();
+ try{renderPList()}catch(e){logEv('ERROR','plist '+e.message)}
 }
 function probHistClose(){$('probHistOv').classList.add('hide')}
 function probHist(){
@@ -2469,7 +2549,7 @@ function updateTiers(){
 /* ---------- tabs ---------- */
 const TABS=[['Income','coin'],['Expenses','scroll'],['Assets','chest'],['Debts','skull'],['Skills','book'],['Wishlist','bag'],['Goals','target'],['Problems','compass'],['Clarity','shield'],['Notes','brain']];
 $('tabs').innerHTML=TABS.map(([l,ic],i)=>`<button id="t${i}" onclick="tab(${i})">${svg(ic,18)}${l}</button>`).join('');
-function tab(n){LOGTAB=n;logEv('tab',n);lsOff();sfxTab();if(n===8)renderClar();if(n===9)renderNotes();TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
+function tab(n){LOGTAB=n;logEv('tab',n);lsOff();sfxTab();if(n===8)renderClar();if(n===9)renderNotes();TABS.forEach((_,i)=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===6)renderAchEditor();if(n===7){PMODE=(PFOC&&S.prob.some(x=>x.id===PFOC))?'branch':'list';PFROM='';pModeApply();renderProb();const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}if(typeof fitWn==='function')fitWn()}
 function goGoals(){tab(6);$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ---------- indicator cards ---------- */
