@@ -335,7 +335,8 @@ input[readonly]{opacity:.7}
 .nfd.sl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:rgba(113,230,242,.06)}
 .nnr.sl,.nnr.sli{margin:0 -4px;padding:8px 6px;border-radius:10px;background:rgba(113,230,242,.1)}.nnr.sli{background:rgba(113,230,242,.05)}
 .clf.sl{border-color:var(--acc);background:rgba(113,230,242,.08)}
-.pfbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border:1px solid var(--acc);border-radius:12px;background:rgba(113,230,242,.07)}.pfbar>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}.pfbar>span svg{flex:none;color:var(--acc)}.pfbar>span b{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}.pfbar small{color:var(--mut);flex:none}.pfbar .fchip{flex:none}
+.pfbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border:1px solid var(--acc);border-radius:12px;background:rgba(113,230,242,.07)}.pfbar{flex-wrap:wrap}.pfx{flex:0 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}.pfx .fchip{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.pfbar>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}.pfbar>span svg{flex:none;color:var(--acc)}.pfbar>span b{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}.pfbar small{color:var(--mut);flex:none}.pfbar .fchip{flex:none}
 #p7.pm-list .pgb{display:none!important}#p7.pm-branch .pgl{display:none!important}
 .pmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:14px}
 .pmode button{border:0;background:none;color:var(--mut);font:650 14px var(--body);min-height:40px;border-radius:10px;cursor:pointer}
@@ -825,6 +826,8 @@ function modeCalc(){
 
 /* ---------- icons ---------- */
 const IC={
+ xlist:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+ xbranch:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
  fAll:'<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>',
  fOpen:'<circle cx="12" cy="12" r="8"/>',
  fUsed:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
@@ -1035,7 +1038,7 @@ const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
 /* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
-const APPV='v155',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+const APPV='v156',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
 let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
 try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
 function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
@@ -1519,7 +1522,9 @@ function pModeApply(){const p=document.getElementById('p7');if(!p)return;p.class
  const a=document.getElementById('pmL'),b=document.getElementById('pmB');if(a)a.classList.toggle('on',PMODE==='list');if(b)b.classList.toggle('on',PMODE==='branch')}
 function pMode(m){logEv('pmode',m);PMODE=m;PFROM='';pModeApply();renderProb();
  if(m==='branch')requestAnimationFrame(()=>{if(PFOC)pzFit();else{const pt=document.querySelector('.ptree');if(pt)pt.scrollLeft=(pt.scrollWidth-pt.clientWidth)/2}})}
-function pFocGo(id,fromList){
+let PFXO=false;
+function pFocExit(toList){PFXO=false;PFROM=toList?'list':'';if(!toList)PMODE='branch';pFocGo('')}
+function pFocGo(id,fromList){PFXO=false;
  if(id){PMODE='branch';PFROM=fromList?'list':''}else if(PFROM==='list'){PMODE='list';PFROM=''}
  PFOC=id||'';try{if(PFOC)localStorage.setItem('life-time-pfocus',PFOC);else localStorage.removeItem('life-time-pfocus')}catch(e){}
  logEv('focus',id?'on':'off');pModeApply();probClose();renderProb();if(PFOC)requestAnimationFrame(()=>requestAnimationFrame(pzFit))}
@@ -1772,7 +1777,11 @@ function renderProb(){
  {const fb=$('probFocus');fb.innerHTML='';fb.classList.toggle('hide',!PFOC);
   if(PFOC){const f=M[PFOC],k=pDesc(f.id,M).size;const sp=document.createElement('span');sp.innerHTML=svg('target',16)+' ';const tx=document.createElement('b');tx.textContent=f.n||'Untitled';sp.appendChild(tx);
    const sm=document.createElement('small');sm.textContent='· '+k;sm.title=k+' step'+(k===1?'':'s')+' below';sp.appendChild(sm);
-   const x=document.createElement('button');x.className='fchip';x.textContent='Exit';x.setAttribute('aria-label','Exit focus mode');x.onclick=()=>pFocGo('');fb.append(sp,x)}}
+   const x=document.createElement('button');x.className='fchip';x.textContent='Exit';x.setAttribute('aria-label','Exit focus mode');x.setAttribute('aria-expanded',PFXO?'true':'false');x.onclick=()=>{PFXO=!PFXO;renderProb()};fb.append(sp,x);
+   if(PFXO){const m=document.createElement('div');m.className='pfx';
+    const a=document.createElement('button');a.className='fchip';a.innerHTML=svg('xlist',14)+' <span>Exit to List</span>';a.onclick=()=>pFocExit(true);
+    const b=document.createElement('button');b.className='fchip';b.innerHTML=svg('xbranch',14)+' <span>Exit to Branch</span>';b.onclick=()=>pFocExit(false);
+    m.append(a,b);fb.appendChild(m)}}}
  let shown=0;
  (PFOC?[M[PFOC]]:S.prob.filter(n=>!isKid.has(n.id))).forEach(n=>{
   if(PHIDE&&n.d)return;
