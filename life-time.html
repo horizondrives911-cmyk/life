@@ -459,6 +459,10 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
 .modal h2{font:620 22px/1.1 var(--display);text-transform:none;letter-spacing:-.03em;color:var(--txt);margin:0 0 6px}
+.stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0 2px;padding:4px;border:1px solid var(--line);border-radius:14px;position:sticky;top:-18px;z-index:3;background:var(--card)}
+.stabs button{border:0;background:none;color:var(--mut);font:650 13px var(--body);min-height:38px;border-radius:10px;cursor:pointer}
+.stabs button.on{background:var(--acc);color:var(--ink)}
+.sec.sh{display:none}
 .sec{margin-top:16px;padding-top:12px;border-top:1px solid var(--line2)}
 .sec h3{font:600 13px var(--display);margin:0 0 6px;color:var(--acc);letter-spacing:.07em;text-transform:uppercase}
 .fld{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px}
@@ -693,8 +697,9 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="modal">
     <h2>Settings</h2>
     <div class="note">Everything is stored only in this browser.</div>
+<div class="stabs" id="stabs"><button data-t="g" class="on" onclick="setTab('g')">General</button><button data-t="m" onclick="setTab('m')">Money</button><button data-t="c" onclick="setTab('c')">Colors</button><button data-t="b" onclick="setTab('b')">Backup</button><button data-t="i" onclick="setTab('i')">Items</button><button data-t="r" onclick="setTab('r')">Report</button></div>
 
-    <div class="sec"><h3>Profile</h3>
+    <div class="sec" data-st="g"><h3>Profile</h3>
       <div class="fld"><span class="t">Your name</span><div class="in"><input id="sName" type="text" maxlength="24" placeholder="Optional" style="width:170px;text-align:left"></div></div>
       <div class="note">Shown under your avatar and on the snapshot.</div>
       <div class="fld"><span class="t">Sound effects</span><div class="in"><select id="sSfx" style="width:110px"><option value="1">On</option><option value="0">Off</option></select></div></div>
@@ -705,12 +710,12 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <div class="note">Short sounds for achievements, solved problems, tabs, confirm or cancel, and linking boxes. They stay silent until you have tapped the screen once. The slider sets the loudness, and your phone's volume still applies.</div>
     </div>
 
-    <div class="sec"><h3>Currency</h3>
+    <div class="sec" data-st="m"><h3>Currency</h3>
       <div class="fld"><span class="t">1 USD = Rp</span><div class="in"><input id="sRate" type="text" inputmode="decimal" style="width:110px"></div></div>
       <div class="note">Rate is manual. USD view only changes how numbers are shown.</div>
     </div>
 
-    <div class="sec"><h3>Spending and inflation (% per year)</h3>
+    <div class="sec" data-st="m"><h3>Spending and inflation (% per year)</h3>
       <div class="fld"><span class="t">Safe spending rate</span><div class="in"><input id="sGrowth" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Local inflation</span><div class="in"><input id="sInfL" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Government and law corruption</span><div class="in"><select id="sCorr" style="width:110px"><option value="0">Good</option><option value="1">Fair</option><option value="2">Bad</option><option value="3">Worse</option></select></div></div>
@@ -723,7 +728,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <div class="note">Financial Freedom target = yearly expenses ÷ safe spending rate. At 4% that is 25×.</div>
     </div>
 
-    <div class="sec"><h3>Status colors</h3>
+    <div class="sec" data-st="c"><h3>Status colors</h3>
       <div class="fld"><span class="t">Saving Power: yellow if surplus is under (% of income)</span><div class="in"><input id="sSp" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Expenses: yellow if above (% of income), red above 100%</span><div class="in"><input id="sEx" type="text" inputmode="decimal"></div></div>
       <div class="fld"><span class="t">Life Time (months): red under, yellow under</span><div class="in"><input id="sLt0" type="text" inputmode="decimal"><input id="sLt1" type="text" inputmode="decimal"></div></div>
@@ -737,18 +742,18 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <div class="note">Each wishlist item is ALLOWED up to its category limit, THINK TWICE up to 1.5× the limit, NOT YET up to 2×, and LOCKED above that.</div>
     </div>
 
-    <div class="sec"><h3>AI Doomsday</h3>
+    <div class="sec" data-st="g"><h3>AI Doomsday</h3>
       <div class="fld"><span class="t">Countdown date</span><div class="in"><input id="sDoom" type="date" style="width:150px;text-align:left"></div></div>
       <div class="note">Default is 1 Jan 2030. It is a reminder clock, not a prediction.</div>
     </div>
 
-    <div class="sec"><h3>Tracking start</h3>
+    <div class="sec" data-st="g"><h3>Tracking start</h3>
       <button class="btn danger" onclick="resetStart()">Reset first day to today</button>
       <div class="note">Clears the daily snapshot history and the "Since" comparison, so today becomes day one. Assets, debts, skills and achievements stay.</div>
       <div class="status" id="startStatus"></div>
     </div>
 
-    <div class="sec"><h3>Achievements</h3>
+    <div class="sec" data-st="i"><h3>Achievements</h3>
       <button class="btn" onclick="achExport()">⬇ Export achievements (.json)</button>
       <label class="btn" for="achImp" style="margin-bottom:0">⬆ Import achievements (.json)</label>
       <input type="file" id="achImp" accept=".json,application/json" class="hide" onchange="achImport(this)">
@@ -757,7 +762,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <div class="status" id="achStatus"></div>
     </div>
 
-    <div class="sec"><h3>Clarity</h3>
+    <div class="sec" data-st="i"><h3>Clarity</h3>
       <button class="btn" onclick="clExport()">⬇ Export Clarity (.json)</button>
       <label class="btn" for="clImp" style="margin-bottom:0">⬆ Import Clarity (.json)</label>
       <input type="file" id="clImp" accept=".json,application/json" class="hide" onchange="clImport(this)">
@@ -766,7 +771,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <div class="status" id="clStatus"></div>
     </div>
 
-    <div class="sec"><h3>Notes</h3>
+    <div class="sec" data-st="i"><h3>Notes</h3>
       <button class="btn" onclick="notesExport()">⬇ Export notes (.json)</button>
       <label class="btn" for="notesImp" style="margin-bottom:0">⬆ Import notes (.json)</label>
       <input type="file" id="notesImp" accept=".json,application/json" class="hide" onchange="notesImport(this)">
@@ -775,17 +780,17 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
       <div class="status" id="notesStatus"></div>
     </div>
 
-    <div class="sec"><h3>Data</h3>
+    <div class="sec" data-st="b"><h3>Data</h3>
       <button class="btn" onclick="exportData()">⬇ Export data (.json)</button>
       <label class="btn" for="imp" style="margin-bottom:0">⬆ Import data (.json)</label>
       <input type="file" id="imp" accept=".json,application/json" class="hide" onchange="importData(this)">
       <button class="btn danger" onclick="resetData()">Clear all data</button>
     </div>
-    <div class="sec"><h3>Money backups</h3>
+    <div class="sec" data-st="b"><h3>Money backups</h3>
       <div class="note">Your income, expenses, assets, debts and wishlist are copied automatically when they change (the last 15 copies stay on this device). If numbers ever look wrong, restore an earlier copy here.</div>
       <div id="bkList" style="margin-top:10px"></div>
     </div>
-    <div class="sec"><h3>Report &amp; log</h3>
+    <div class="sec" data-st="r"><h3>Report &amp; log</h3>
       <div class="note">The app keeps a short log of your last steps (which buttons you tapped, which amounts changed, any errors). If something goes wrong, export the report and send the file to Claude. It has no note, problem, goal or item names, only numbers, counts and button taps.</div>
       <div class="note" id="logCount" style="margin:8px 0"></div>
       <input type="text" id="logNote" maxlength="600" placeholder="What went wrong? (optional)" style="margin-bottom:8px">
@@ -1038,7 +1043,7 @@ const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
 /* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
-const APPV='v156',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+const APPV='v157',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
 let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
 try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
 function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
@@ -3065,7 +3070,11 @@ setInterval(()=>{try{updateDoom()}catch(e){}},3600000);
 const numRate=s=>{const v=parseFloat(String(s).trim().replace(/\./g,'').replace(',','.'));return isFinite(v)?v:0};
 FIELDS.forEach(([id,get,set])=>{$(id).oninput=()=>{set(id==='sRate'?numRate($(id).value):numF($(id).value));save(false);calc();if(id==='sRate')renderAll()}});
 function applyTheme(){const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',THEME_COLOR)}
-function openSettings(){syncSettings();try{bkRender();logRender()}catch(e){}$('status').textContent='';$('ov').classList.remove('hide')}
+let STAB='g';
+function setTab(t){STAB=t;document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ document.querySelectorAll('#ov .sec').forEach(e=>e.classList.toggle('sh',e.dataset.st!==t));const m=document.querySelector('#ov .modal');if(m)m.scrollTop=0;
+ try{logEv('settab',t)}catch(e){}}
+function openSettings(){setTab(STAB);syncSettings();try{bkRender();logRender()}catch(e){}$('status').textContent='';$('ov').classList.remove('hide')}
 function closeSettings(){$('ov').classList.add('hide')}
 const say=(t,bad)=>{const s=$('status');s.textContent=t;s.style.color=bad?'var(--r)':'var(--g)'};
 
