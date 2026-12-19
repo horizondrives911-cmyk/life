@@ -1065,7 +1065,7 @@ const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
 /* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
-const APPV='v159',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+const APPV='v160',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
 let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
 try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
 function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
@@ -2213,7 +2213,7 @@ function nEdit(fid,id,pt){
  const snap=()=>{hist.u.push(cp());if(hist.u.length>50)hist.u.shift();hist.r=[]};
  const restore=(from,to)=>{if(!from.length)return;to.push(cp());n.p=from.pop();pe=null;if(sel){const have=new Set(n.p.map(x=>x.id));sel=new Set([...sel].filter(i=>have.has(i)))}save(false);rp();renderNotes()};
  const hd=mk('div','nhd');
- const ni=document.createElement('input');ni.type='text';ni.placeholder='Title';ni.maxLength=120;ni.value=n.t;ni.oninput=()=>{n.t=ni.value;if(NFRESH===id&&ni.value.trim())NFRESH=null;save(false);renderNotes()};
+ const ni=document.createElement('input');ni.type='text';ni.placeholder='Title';ni.maxLength=120;ni.value=n.t;ni.oninput=()=>{n.t=ni.value;if(NFRESH===id&&ni.value.trim())NFRESH=null;save(false);renderNotes()};ni.setAttribute('enterkeyhint','next');ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qa.focus()}};
  const xc=mk('button','btn','Close');xc.onclick=nClose;const hb=remBell(n,renderNotes);hb.classList.add('hd');hb.title='Remind me about this note';ni.style.minWidth='0';hd.append(ni,hb,xc);box.appendChild(hd);
  const qa=document.createElement('textarea');qa.className='nqa';qa.rows=2;qa.maxLength=2000;qa.placeholder='Write an idea… Enter adds it';qa.setAttribute('enterkeyhint','send');
  const ab=mk('button','btn','Add');ab.style.cssText='flex:1;margin:0';
