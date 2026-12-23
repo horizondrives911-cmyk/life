@@ -451,6 +451,17 @@ h2 .q{margin-left:8px;text-transform:none}
 .hmr .pi2{flex:none;display:flex;gap:6px}.hmr .pi2>span{display:flex}
 .dcf{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1b222d;border:1px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.55);max-width:696px;margin:0 auto}
 .dcf span{flex:1 1 100%;font:600 13px/1.35 var(--body);color:var(--y)}
+.dcf .dlist{flex:1 1 100%;max-height:32vh;overflow:auto;-webkit-overflow-scrolling:touch;margin:0;border-top:1px solid var(--line);padding-top:6px}
+.dcf .dlist.hide{display:none}
+.dcf #dtxt{cursor:pointer}
+.dl-s{font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:8px 0 4px}.dl-s:first-child{margin-top:0}
+.dl-i{padding:6px 0 6px 10px;border-left:3px solid var(--acc);margin:0 0 6px;font:13px/1.4 var(--body);color:var(--txt)}
+.dl-i.a{border-left-color:#52D58A}.dl-i.d{border-left-color:#FF5A6A}
+.dl-i b{display:block;font-weight:650;overflow-wrap:anywhere}
+.dl-i.d b{text-decoration:line-through;opacity:.75}
+.dcf .dl-r span{flex:none;font:inherit;color:var(--mut)}.dcf .dl-r .ar{color:var(--acc);font-weight:700}
+.dl-r{display:flex;flex-wrap:wrap;gap:2px 6px;color:var(--mut);overflow-wrap:anywhere}
+.dl-r em{font-style:normal;color:var(--txt)}.dl-r .o{text-decoration:line-through;opacity:.7}.dl-r .ar{color:var(--acc);font-weight:700}
 .dcf .btn{flex:1;width:auto;margin:0;min-height:44px}
 .dcf #dok{background:var(--acc);color:var(--ink);border-color:var(--acc)}
 body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
@@ -700,7 +711,7 @@ body.hasdb{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 
 <div class="ov hide" id="probHistOv" onclick="if(event.target===this)probHistClose()"><div class="modal" id="probHistBox"></div></div>
 
-<div class="dcf hide" id="dbar"><span id="dtxt"></span><button class="btn" id="dcancel" onclick="dCancel()">Cancel</button><button class="btn" id="dok" onclick="dConfirm()">Confirm</button></div>
+<div class="dcf hide" id="dbar"><span id="dtxt" role="button" tabindex="0" onclick="dTogg()"></span><div id="dlist" class="dlist"></div><button class="btn" id="dcancel" onclick="dCancel()">Cancel</button><button class="btn" id="dok" onclick="dConfirm()">Confirm</button></div>
 <div class="ov hide" id="snapOv" onclick="if(event.target===this)closeSnap()">
   <div class="modal">
     <h2>Snapshot</h2>
@@ -1065,7 +1076,7 @@ const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
 /* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
-const APPV='v160',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+const APPV='v161',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
 let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
 try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
 function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
@@ -1169,8 +1180,48 @@ const save=touch=>{
  try{if(dr)localStorage.setItem(KEY,JSON.stringify(dCom()));else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  try{renderSkillsCard()}catch(e){}try{dBar()}catch(e){}try{bkTick()}catch(e){}};
 function dCount(){const b=JSON.parse(COMMIT);let n=0;DK.forEach((k,i)=>{const a=S[k],o=b[i],m=Math.max(a.length,o.length);for(let j=0;j<m;j++)if(JSON.stringify(a[j])!==JSON.stringify(o[j]))n++});return n}
+let DEXP=true;
+const DSEC={income:'Income',expenses:'Expenses',assets:'Assets',debts:'Debts'};
+function dTogg(){DEXP=!DEXP;dBar()}
+function dDiff(){
+ const b=JSON.parse(COMMIT),out=[],FQ={d:'per day',n:'every N days',m:'per month'},TR={g:'Guard',c:'Garrison',l:'Legion'};
+ const m=v=>fmt(v||0),tx=v=>v===''||v==null?'(empty)':String(v);
+ const FL={income:[['n','Name',tx],['v','Amount',m],['f','Frequency',v=>FQ[v]||v],['k','Every (days)',String]],
+  get expenses(){return this.income},
+  assets:[['n','Name',tx],['t','Tier',v=>TR[v]||v],['u','Units',v=>v?'on':'off'],['q','Quantity',v=>String(v)],['pr','Price per unit',m],['v','Amount',m]],
+  debts:[['n','Name',tx],['v','Amount',m],['r','Interest %',v=>v+'%'],['p','Payment',m]]};
+ DK.forEach((k,si)=>{const nw=S[k].slice(),ol=b[si].slice(),js=JSON.stringify;
+  for(let i=nw.length-1;i>=0;i--){const j=ol.findIndex(o=>js(o)===js(nw[i]));if(j>=0){ol.splice(j,1);nw.splice(i,1)}}
+  const pairs=[],ro=ol.slice(),rn=nw.slice(),used=new Set();
+  rn.forEach((x,i)=>{const nm=(x.n||'').trim().toLowerCase();if(!nm)return;const j=ro.findIndex((o,jj)=>!used.has(jj)&&(o.n||'').trim().toLowerCase()===nm);if(j>=0){used.add(j);pairs.push([ro[j],x,i,j])}});
+  const doneN=new Set(pairs.map(q=>q[2])),doneO=new Set(pairs.map(q=>q[3]));
+  const lo=ro.map((o,j)=>[o,j]).filter(e=>!doneO.has(e[1])),ln=rn.map((x,i)=>[x,i]).filter(e=>!doneN.has(e[1]));
+  const z=Math.min(lo.length,ln.length);for(let q=0;q<z;q++)pairs.push([lo[q][0],ln[q][0]]);
+  const items=[];
+  pairs.forEach(([o,x])=>{const rows=[];(FL[k]).forEach(([f,lab,fm])=>{if(o[f]!==x[f]&&!(f==='k'&&x.f!=='n'&&o.f!=='n')&&!(f==='v'&&k==='assets'&&x.u&&o.u))rows.push([lab,fm(o[f]),fm(x[f])])});
+   if(rows.length)items.push({t:'e',n:x.n||o.n||'(no name)',rows})});
+  ln.slice(z).forEach(([x])=>items.push({t:'a',n:x.n||'(no name)',rows:[['Amount',null,m(x.v)]]}));
+  lo.slice(z).forEach(([o])=>items.push({t:'d',n:o.n||'(no name)',rows:[['Amount',m(o.v),null]]}));
+  if(items.length)out.push({sec:DSEC[k],items})});
+ return out}
+function dRender(){
+ const box=$('dlist'),y=box.scrollTop;box.innerHTML='';
+ let d;try{d=dDiff()}catch(e){d=[]}
+ d.forEach(g=>{const h=document.createElement('div');h.className='dl-s';h.textContent=g.sec;box.appendChild(h);
+  g.items.forEach(it=>{const w=document.createElement('div');w.className='dl-i '+it.t;
+   const nm=document.createElement('b');nm.textContent=(it.t==='a'?'New: ':it.t==='d'?'Removed: ':'')+it.n;w.appendChild(nm);
+   it.rows.forEach(([lab,o,n])=>{const r=document.createElement('div');r.className='dl-r';
+    const l=document.createElement('span');l.textContent=lab+':';r.appendChild(l);
+    if(o!=null){const a=document.createElement('em');a.className='o';a.textContent=o;r.appendChild(a)}
+    if(o!=null&&n!=null){const ar=document.createElement('span');ar.className='ar';ar.textContent='→';r.appendChild(ar)}
+    if(n!=null){const a=document.createElement('em');a.textContent=n;r.appendChild(a)}
+    w.appendChild(r)});box.appendChild(w)})});
+ box.scrollTop=y}
 function dBar(){const bar=$('dbar');if(!bar)return;const on=dIs();bar.classList.toggle('hide',!on);document.body.classList.toggle('hasdb',on);
- if(on){const n=dCount()||1;$('dtxt').textContent=n+' change'+(n>1?'s':'')+' not saved yet. Numbers shown are a simulation.'}}
+ if(on){const n=dCount()||1;$('dtxt').textContent=(DEXP?'▾ ':'▸ ')+n+' change'+(n>1?'s':'')+' not saved yet. Numbers shown are a simulation.';
+  $('dlist').classList.toggle('hide',!DEXP);if(DEXP)dRender();
+  document.body.style.paddingBottom=(bar.offsetHeight+24)+'px'}
+ else document.body.style.paddingBottom=''}
 function dConfirm(){logEv('confirm','save changes');sfxGo('ok');COMMIT=dSnap();S.updated=new Date().toISOString();save(false);calc();dBar()}
 function dCancel(){logEv('cancel','discard changes');sfxGo('no');const b=JSON.parse(COMMIT);DK.forEach((k,i)=>S[k]=b[i]);PREVM=bkMoney();PREVS=bkSig(PREVM);save(false);DK.forEach(renderList);calc();dBar()}
 function renderSkillsCard(){
