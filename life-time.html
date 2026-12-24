@@ -1076,7 +1076,7 @@ const dIs=()=>dSnap()!==COMMIT;
 const dReset=()=>{COMMIT=dSnap()};
 const dCom=()=>{const b=JSON.parse(COMMIT),o=Object.assign({},S);DK.forEach((k,i)=>o[k]=b[i]);return o};
 /* ---------- activity log + report (ring buffer: oldest entries drop automatically) ---------- */
-const APPV='v161',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
+const APPV='v162',LOGK='life-time-log',LOGMAX=300,LOGBYTES=45000;
 let LOGL=[],LOGT=0,LOGTAB=0,LOGLASTIN='',LOGLASTINT=0;
 try{LOGL=JSON.parse(localStorage.getItem(LOGK)||'[]');if(!Array.isArray(LOGL))LOGL=[]}catch(e){LOGL=[]}
 function logFlush(){LOGT=0;let str=JSON.stringify(LOGL);
@@ -2423,7 +2423,7 @@ function nEdit(fid,id,pt){
   s.onchange=()=>{const t=nFold(s.value);if(!t)return;f.q=f.q.filter(y=>y!==n);t.q.unshift(n);t.o=true;NFRESH=null;NED=null;save(false);$('noteOv').classList.add('hide');renderNotes()};dt.appendChild(s)}
  const x=mk('button','btn danger','Delete note');x.style.marginTop='10px';x.onclick=()=>{if(n.p.length&&!confirm('Delete this note and its '+n.p.length+' point'+(n.p.length>1?'s':'')+'?'))return;f.q=f.q.filter(y=>y!==n);NFRESH=null;nClose()};dt.appendChild(x);
  box.appendChild(dt);$('noteOv').classList.remove('hide');
- if(!n.t&&!n.p.length)setTimeout(()=>qa.focus(),50)}
+ if(!n.t&&!n.p.length)setTimeout(()=>ni.focus(),50)}
 const notesSay=(t,bad)=>{const e=$('notesStatus');e.textContent=t;e.style.color=bad?'var(--r)':'var(--g)'};
 const nCount=L=>L.reduce((a,f)=>a+f.q.length,0);
 async function notesExport(){
